@@ -18,13 +18,6 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   try {
-    if (!process.env.BLOB_READ_WRITE_TOKEN && !process.env.VERCEL_OIDC_TOKEN) {
-      return NextResponse.json(
-        { error: "Kredensial Vercel Blob tidak tersedia. Hubungkan Blob store ke environment Production, lalu redeploy." },
-        { status: 503 },
-      );
-    }
-
     const payload: unknown = await request.json();
     const pathname =
       typeof payload === "object" && payload !== null && "pathname" in payload
