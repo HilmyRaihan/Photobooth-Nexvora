@@ -20,9 +20,9 @@ export default function Home() {
   return (
     <main className="landing">
       <header className="site-header">
-        <Link className="brand-lockup" href="/" aria-label="Nexvora home">
-          <NextImage className="brand-logo" src="/nexvora-logo.png" alt="Nexvora" width={120} height={80} priority />
-          <span className="brand-tag">PHOTOBOOTH</span>
+        <Link className="brand-lockup" href="/" aria-label="Cekrekin Photobooth by Hilmy">
+          <NextImage className="brand-logo" src="/cekrekin-logo.png" alt="Cekrekin Photobooth by Hilmy" width={52} height={52} priority />
+          <span className="brand-name">Cekrekin Photobooth<small>by Hilmy</small></span>
         </Link>
         <nav className="main-nav" aria-label="Main navigation">
           <a href="#how-it-works">The experience</a>
@@ -54,7 +54,7 @@ export default function Home() {
           <div className="sky-label"><Sparkles size={14} /> YOUR MOMENT, IN PRINT</div>
           <div className="orbit orbit-one" /><div className="orbit orbit-two" />
           <div className="print-card">
-            <div className="print-topline"><span>NEXVORA</span><span>NO. 026</span></div>
+            <div className="print-topline"><span>CEKREKIN</span><span>NO. 026</span></div>
             <div className="print-window print-window-one"><span className="sun-disc" /><span className="hill hill-back" /><span className="hill hill-front" /></div>
             <div className="print-window print-window-two"><span className="sun-disc" /><span className="hill hill-back" /><span className="hill hill-front" /></div>
             <div className="print-window print-window-three"><span className="sun-disc" /><span className="hill hill-back" /><span className="hill hill-front" /></div>
@@ -79,11 +79,11 @@ export default function Home() {
 
       <section className="frames-teaser" id="frames">
         <div className="frame-teaser-copy"><p className="eyebrow">PRINT YOUR PERSONALITY</p><h2>Made for the<br /><em>little details.</em></h2><p>From deep burgundy borders to a boarding pass for somewhere lovely, choose a frame that feels like you.</p><Link href="/studio" className="text-link">Explore the studio <ArrowRight size={15} /></Link></div>
-        <div className="mini-frames" aria-hidden="true"><div className="mini-frame mini-frame-burgundy"><span>NEXVORA</span><i /><i /><i /><small>UBSI UNDERGROUND</small></div><div className="mini-frame mini-frame-ticket"><b>NEXVORA ✈ USA&nbsp; CN</b><i /><i /><i /><small>DESTINATION · YOURS</small></div></div>
+        <div className="mini-frames" aria-hidden="true"><div className="mini-frame mini-frame-burgundy"><span>CEKREKIN</span><i /><i /><i /><small>UBSI UNDERGROUND</small></div><div className="mini-frame mini-frame-ticket"><b>CEKREKIN ✈ USA&nbsp; CN</b><i /><i /><i /><small>DESTINATION · YOURS</small></div></div>
       </section>
 
       <footer className="site-footer">
-        <Link className="brand-lockup" href="/"><NextImage className="brand-logo" src="/nexvora-logo.png" alt="Nexvora" width={120} height={80} /><span className="brand-tag">PHOTOBOOTH</span></Link>
+        <Link className="brand-lockup" href="/" aria-label="Cekrekin Photobooth by Hilmy"><NextImage className="brand-logo" src="/cekrekin-logo.png" alt="Cekrekin Photobooth by Hilmy" width={52} height={52} /><span className="brand-name">Cekrekin Photobooth<small>by Hilmy</small></span></Link>
         <span>UBSI Underground · Made for the moments in between.</span>
         <Link href="/studio" className="footer-link"><Camera size={15} /> Enter studio <Download size={14} /></Link>
       </footer>

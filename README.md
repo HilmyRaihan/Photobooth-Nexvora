@@ -1,4 +1,4 @@
-# Nexvora Photobooth
+# Cekrekin Photobooth by Hilmy
 
 A browser-based photobooth built with Next.js, TypeScript, Tailwind CSS, Lucide React, WebRTC, and the HTML Canvas API. Camera capture and composition happen in the browser. The optional QR download feature uses private Vercel Blob storage.
 

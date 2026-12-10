@@ -396,8 +396,8 @@ export default function Studio() {
       if (typeof navigator.share === "function" && navigator.canShare?.({ files: [file] })) {
         await navigator.share({
           files: [file],
-          title: "Nexvora Photobooth",
-          text: "My Nexvora photobooth photo",
+          title: "Cekrekin Photobooth by Hilmy",
+          text: "My Cekrekin Photobooth photo",
         });
         setShareNotice("Photo is ready to share.");
       } else {
@@ -425,7 +425,7 @@ export default function Studio() {
     <main className="studio-page">
       <header className="studio-header">
         <Link href="/" className="studio-back"><ArrowLeft size={17} /><span>Back to home</span></Link>
-        <Link href="/" className="brand-lockup"><NextImage className="brand-logo" src="/nexvora-logo.png" alt="Nexvora" width={120} height={80} /><span className="brand-tag">PHOTOBOOTH</span></Link>
+        <Link href="/" className="brand-lockup" aria-label="Cekrekin Photobooth by Hilmy"><NextImage className="brand-logo" src="/cekrekin-logo.png" alt="Cekrekin Photobooth by Hilmy" width={52} height={52} /><span className="brand-name">Cekrekin Photobooth<small>by Hilmy</small></span></Link>
         <div className="studio-event"><span className="status-dot" /> UBSI Underground <span className="studio-version">· DIGITAL STUDIO 01</span></div>
       </header>
 
@@ -471,7 +471,7 @@ export default function Studio() {
 
         <section className="camera-column">
           <div className={`camera-card ${showResult ? "result-camera-card" : ""}`}>
-            <div className="camera-card-top"><div className="camera-live"><span className={streamActive ? "live-dot active" : "live-dot"} />{showResult ? "YOUR PRINT" : streamActive ? "LIVE PREVIEW" : "CAMERA PREVIEW"}</div><span className="camera-ratio">4:3 <span>·</span> NEXVORA</span></div>
+            <div className="camera-card-top"><div className="camera-live"><span className={streamActive ? "live-dot active" : "live-dot"} />{showResult ? "YOUR PRINT" : streamActive ? "LIVE PREVIEW" : "CAMERA PREVIEW"}</div><span className="camera-ratio">4:3 <span>·</span> CEKREKIN</span></div>
             <div className={`viewfinder ${showResult ? "show-result" : ""}`}>
               <video ref={videoRef} className="camera-video" playsInline muted autoPlay style={{ filter: cssFilter || "none", transform: facingMode === "user" ? "scaleX(-1)" : undefined, visibility: showResult ? "hidden" : undefined }} />
               {!streamActive && !showResult && <div className="camera-empty"><div className="empty-icon"><Camera size={24} /></div><h3>Your little studio is ready.</h3><p>Allow camera access to see yourself in the frame.</p><button className="button-primary camera-start" onClick={() => void startCamera()}><Camera size={16} /> START CAMERA</button><small>Camera access is only used for this session.</small></div>}
@@ -491,7 +491,7 @@ export default function Studio() {
               <div className="qr-panel-icon"><QrCode size={18} /></div>
               <div className="qr-panel-copy"><strong>Download on your phone</strong><span>Scan this QR to save your finished print. It expires in 24 hours.</span></div>
               {qrState === "uploading" && <div className="qr-pending"><LoaderCircle className="spin" size={17} /><span>Making QR…</span></div>}
-              {qrState === "ready" && qrData && <div className="qr-result"><NextImage src={qrData} alt="Scan to download your Nexvora photobooth photo" width={104} height={104} unoptimized /><span>{qrExpiresAt && qrExpiresAt <= Date.now() ? "QR expired" : qrCompositionRevision !== compositionRevision ? "Photo changed — refresh QR" : "Scan with your phone"}<small>{qrExpiresAt && `Until ${new Date(qrExpiresAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`}</small></span></div>}
+              {qrState === "ready" && qrData && <div className="qr-result"><NextImage src={qrData} alt="Scan to download your Cekrekin Photobooth photo" width={104} height={104} unoptimized /><span>{qrExpiresAt && qrExpiresAt <= Date.now() ? "QR expired" : qrCompositionRevision !== compositionRevision ? "Photo changed — refresh QR" : "Scan with your phone"}<small>{qrExpiresAt && `Until ${new Date(qrExpiresAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`}</small></span></div>}
               {(qrState === "error" || (qrState === "ready" && (qrCompositionRevision !== compositionRevision || (qrExpiresAt !== null && qrExpiresAt <= Date.now())))) && <button className="button-secondary qr-retry" onClick={() => void createQrDownload()}>{qrState === "error" ? "Try again" : "Update QR"}</button>}
               {qrState === "error" && <p className="qr-error">{qrError}</p>}
             </div>}
@@ -521,7 +521,7 @@ export default function Studio() {
           <div className="selected-frame-note"><span>SELECTED PRINT</span><strong>{selectedFrame.name}</strong><small>High-resolution PNG · 1200 × 1800</small></div>
         </aside>
       </div>
-      <footer className="studio-footer"><span>© 2026 NEXVORA PHOTOBOOTH</span><span>MADE WITH A LITTLE NOSTALGIA <span className="footer-spark">✳</span> UBSI UNDERGROUND</span></footer>
+      <footer className="studio-footer"><span>© 2026 CEKREKIN PHOTOBOOTH BY HILMY</span><span>MADE WITH A LITTLE NOSTALGIA <span className="footer-spark">✳</span> UBSI UNDERGROUND</span></footer>
     </main>
   );
 }
@@ -538,7 +538,7 @@ function RangeControl({ label, value, min, max, display, onChange }: {
 }
 
 function FrameMiniature({ kind, index }: { kind: string; index: number }) {
-  return <span className={`frame-miniature miniature-${kind}`} aria-hidden="true"><i /><i /><i /><b>{index === 6 ? "✈" : index === 4 ? "35" : "NV"}</b></span>;
+  return <span className={`frame-miniature miniature-${kind}`} aria-hidden="true"><i /><i /><i /><b>{index === 6 ? "✈" : index === 4 ? "35" : "CK"}</b></span>;
 }
 
 function twoDigits(value: number): string {
@@ -548,7 +548,7 @@ function twoDigits(value: number): string {
 function getPhotoFileName(): string {
   const now = new Date();
   const stamp = `${now.getFullYear()}${twoDigits(now.getMonth() + 1)}${twoDigits(now.getDate())}_${twoDigits(now.getHours())}${twoDigits(now.getMinutes())}${twoDigits(now.getSeconds())}`;
-  return `NEXVORA_PHOTOBOOTH_${stamp}.png`;
+  return `CEKREKIN_PHOTOBOOTH_BY_HILMY_${stamp}.png`;
 }
 
 function canvasToPng(canvas: HTMLCanvasElement): Promise<Blob> {

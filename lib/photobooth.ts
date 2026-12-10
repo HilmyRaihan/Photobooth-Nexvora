@@ -53,7 +53,7 @@ export const FRAMES: PhotoFrame[] = [
   { id: "burgundy", name: "Burgundy Minimalist", description: "A little bit dressed up", kind: "burgundy" },
   { id: "y2k", name: "Y2K Blue", description: "A bright blue daydream", kind: "y2k" },
   { id: "film", name: "Film Strip", description: "Straight from the darkroom", kind: "film" },
-  { id: "ubsi", name: "UBSI Underground", description: "The Nexvora event frame", kind: "ubsi" },
+  { id: "ubsi", name: "UBSI Underground", description: "The Cekrekin event frame", kind: "ubsi" },
   { id: "ticket", name: "Boarding Pass", description: "A ticket to your own moment", kind: "ticket" },
 ];
 
@@ -358,8 +358,8 @@ function drawEventSide(ctx: CanvasRenderingContext2D, vertical: boolean): void {
   ctx.fillStyle = "#15191e";
   ctx.textAlign = "center";
   ctx.font = "800 54px Arial, sans-serif";
-  ctx.fillText("NEX", 124, 315);
-  ctx.fillText("VORA", 124, 375);
+  ctx.fillText("CEK", 124, 315, 124);
+  ctx.fillText("REKIN", 124, 375, 124);
   ctx.fillStyle = "#8b1227";
   ctx.fillRect(62, 407, 124, 8);
   ctx.save();
@@ -381,13 +381,13 @@ function drawEventFooter(ctx: CanvasRenderingContext2D, width: number, height: n
   ctx.fillStyle = "#fff9f0";
   ctx.textAlign = "left";
   ctx.font = "700 27px Arial, sans-serif";
-  ctx.fillText("NEXVORA  /  UBSI UNDERGROUND", 54, height - 60);
+  ctx.fillText("CEKREKIN PHOTOBOOTH BY HILMY  /  UBSI UNDERGROUND", 54, height - 60);
   ctx.textAlign = "right";
   ctx.font = "600 24px Arial, sans-serif";
   ctx.fillText(formatDate(), width - 54, height - 60);
   ctx.textAlign = "center";
   ctx.font = "700 19px Arial, sans-serif";
-  ctx.fillText("PHOTOBOOTH NEXVORA", width / 2, height - 25);
+  ctx.fillText("CEKREKIN PHOTOBOOTH BY HILMY", width / 2, height - 25);
 }
 
 function drawTicketHeader(ctx: CanvasRenderingContext2D, width: number): void {
@@ -405,7 +405,7 @@ function drawTicketHeader(ctx: CanvasRenderingContext2D, width: number): void {
   ctx.fillStyle = "#161616";
   ctx.textAlign = "left";
   ctx.font = "800 70px Arial, sans-serif";
-  ctx.fillText("NEXVORA", 100, 205);
+  ctx.fillText("CEKREKIN", 100, 205);
   ctx.fillStyle = "#79192b";
   ctx.font = "700 58px Arial, sans-serif";
   ctx.fillText("✈  USA  →  CN", 548, 205);
@@ -445,14 +445,14 @@ function drawTicketFooter(ctx: CanvasRenderingContext2D, width: number, height: 
   ctx.font = "600 20px Arial, sans-serif";
   ctx.fillText("PHOTOBOOTH", width - 86, height - 76);
   ctx.font = "800 30px Arial, sans-serif";
-  ctx.fillText("NEXVORA", width - 86, height - 36);
+  ctx.fillText("CEKREKIN", width - 86, height - 36);
 }
 
 function drawClassicHeader(ctx: CanvasRenderingContext2D, width: number): void {
   ctx.fillStyle = "#76172a";
   ctx.textAlign = "center";
   ctx.font = "800 43px Arial, sans-serif";
-  ctx.fillText("NEXVORA", width / 2, 66);
+  ctx.fillText("CEKREKIN PHOTOBOOTH BY HILMY", width / 2, 66);
 }
 
 function drawCreamDecor(ctx: CanvasRenderingContext2D, width: number): void {
@@ -469,7 +469,7 @@ function drawY2KDecor(ctx: CanvasRenderingContext2D): void {
   ctx.fillStyle = "#315bb2";
   ctx.textAlign = "center";
   ctx.font = "900 48px Arial, sans-serif";
-  ctx.fillText("NEXVORA ✳ GOOD TIMES ✳", 600, 70);
+  ctx.fillText("CEKREKIN ✳ GOOD TIMES ✳", 600, 70);
   ctx.fillStyle = "#ff83b7";
   ctx.beginPath();
   ctx.arc(1080, 130, 52, 0, Math.PI * 2);
@@ -490,21 +490,21 @@ function drawFilmSprockets(ctx: CanvasRenderingContext2D): void {
   ctx.fillStyle = "#fff";
   ctx.textAlign = "center";
   ctx.font = "700 38px Arial, sans-serif";
-  ctx.fillText("NEXVORA  ·  35 MM", 600, 70);
+  ctx.fillText("CEKREKIN  ·  35 MM", 600, 70);
 }
 
 function drawFilmFooter(ctx: CanvasRenderingContext2D, width: number, height: number): void {
   ctx.fillStyle = "#f7f0e8";
   ctx.textAlign = "center";
   ctx.font = "700 27px Arial, sans-serif";
-  ctx.fillText(`PHOTOBOOTH NEXVORA  ·  ${formatDate()}`, width / 2, height - 62);
+  ctx.fillText(`CEKREKIN PHOTOBOOTH BY HILMY  ·  ${formatDate()}`, width / 2, height - 62);
 }
 
 function drawStandardFooter(ctx: CanvasRenderingContext2D, width: number, height: number, frame: PhotoFrame): void {
   ctx.fillStyle = frame.kind === "y2k" ? "#315bb2" : frame.kind === "cream" ? "#80654c" : "#79192b";
   ctx.textAlign = "center";
   ctx.font = "700 26px Arial, sans-serif";
-  ctx.fillText(`PHOTOBOOTH NEXVORA  ·  ${formatDate()}`, width / 2, height - 55);
+  ctx.fillText(`CEKREKIN PHOTOBOOTH BY HILMY  ·  ${formatDate()}`, width / 2, height - 55);
 }
 
 function drawBarcode(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number): void {

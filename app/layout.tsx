@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Nexvora Photobooth — Capture Your Moment",
+  title: "Cekrekin Photobooth by Hilmy — Capture Your Moment",
   description:
-    "Create your own vintage photobooth memories. A camera-first photobooth experience by Nexvora.",
+    "Create your own vintage photobooth memories with Cekrekin Photobooth by Hilmy.",
 };
 
 export default function RootLayout({
