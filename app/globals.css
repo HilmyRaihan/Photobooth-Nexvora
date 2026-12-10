@@ -124,8 +124,6 @@ a { color: inherit; text-decoration: none; }
 .studio-back { display: inline-flex; align-items: center; gap: 9px; color: #6f6b66; font-size: 10px; transition: color .2s ease; }
 .studio-back:hover { color: var(--wine); }
 .studio-header .brand-lockup { justify-self: center; }
-.studio-event { justify-self: end; display: flex; align-items: center; gap: 9px; color: #605e5c; font-size: 10px; }
-.studio-version { color: #a49d95; font-size: 8px; letter-spacing: .12em; }
 .studio-title-row { max-width: 1440px; margin: 0 auto; padding: 28px 0 20px; display: flex; align-items: end; justify-content: space-between; }
 .studio-title-row h1 { margin: 8px 0 0; font: 500 29px var(--font-serif); letter-spacing: -.04em; }
 .privacy-chip { display: flex; align-items: center; gap: 9px; padding: 9px 12px; border: 1px solid #e4dfd6; border-radius: 99px; background: rgba(255,255,255,.47); color: #77736d; font-size: 9px; }
@@ -372,8 +370,6 @@ a { color: inherit; text-decoration: none; }
   .studio-header .brand-name small { font-size: 7px; }
   .studio-back { gap: 4px; }
   .studio-back span { display: none; }
-  .studio-event { gap: 6px; font-size: 8px; }
-  .studio-version { display: none; }
   .studio-title-row { padding: 18px 0 13px; align-items: center; }
   .studio-title-row h1 { font-size: 22px; }
   .studio-title-row .eyebrow { font-size: 7px; }

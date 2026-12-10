@@ -426,7 +426,6 @@ export default function Studio() {
       <header className="studio-header">
         <Link href="/" className="studio-back"><ArrowLeft size={17} /><span>Back to home</span></Link>
         <Link href="/" className="brand-lockup" aria-label="Cekrekin Photobooth by Hilmy"><NextImage className="brand-logo" src="/cekrekin-logo.png" alt="Cekrekin Photobooth by Hilmy" width={52} height={52} /><span className="brand-name">Cekrekin Photobooth<small>by Hilmy</small></span></Link>
-        <div className="studio-event"><span className="status-dot" /> UBSI Underground <span className="studio-version">· DIGITAL STUDIO 01</span></div>
       </header>
 
       <div className="studio-title-row">
