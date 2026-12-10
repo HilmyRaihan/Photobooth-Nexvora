@@ -13,6 +13,7 @@ import {
   LoaderCircle,
   QrCode,
   RotateCcw,
+  Share2,
   SlidersHorizontal,
   Sparkles,
   StopCircle,
@@ -59,6 +60,7 @@ export default function Studio() {
   const [retakeIndex, setRetakeIndex] = useState<number | null>(null);
   const [flash, setFlash] = useState(false);
   const [downloadError, setDownloadError] = useState("");
+  const [shareNotice, setShareNotice] = useState("");
   const [exporting, setExporting] = useState(false);
   const [preferencesLoaded, setPreferencesLoaded] = useState(false);
   const [canvasReady, setCanvasReady] = useState(false);
@@ -310,6 +312,7 @@ export default function Studio() {
   const beginRetake = (index: number) => {
     setRetakeIndex(index);
     setShowResult(false);
+    setShareNotice("");
     void startCamera();
   };
 
@@ -317,6 +320,7 @@ export default function Studio() {
     setPhotos([]);
     setShowResult(false);
     setRetakeIndex(null);
+    setShareNotice("");
     setCanvasReady(false);
     setQrState("idle");
     setQrData("");
@@ -331,6 +335,7 @@ export default function Studio() {
     setPhotos([]);
     setShowResult(false);
     setRetakeIndex(null);
+    setShareNotice("");
     setCameraError("");
     setCanvasReady(false);
     setQrState("idle");
@@ -344,19 +349,22 @@ export default function Studio() {
   const updateSetting = (key: keyof FilterSettings, event: ChangeEvent<HTMLInputElement>) => {
     setSettings((current) => ({ ...current, [key]: Number(event.target.value) }));
     setCompositionRevision((revision) => revision + 1);
+    setShareNotice("");
   };
 
   const changeFilter = (nextFilter: FilterId) => {
     setFilter(nextFilter);
     setCompositionRevision((revision) => revision + 1);
+    setShareNotice("");
   };
 
   const changeFrame = (nextFrame: FrameId) => {
     setFrameId(nextFrame);
     setCompositionRevision((revision) => revision + 1);
+    setShareNotice("");
   };
 
-  const downloadPhoto = () => {
+  const downloadPhoto = async () => {
     const canvas = canvasRef.current;
     if (!canvas) {
       setDownloadError("Hasil foto belum siap. Tunggu hingga preview selesai dimuat.");
@@ -364,21 +372,44 @@ export default function Studio() {
     }
     setExporting(true);
     setDownloadError("");
-    canvas.toBlob((blob) => {
+    try {
+      savePng(await canvasToPng(canvas), getPhotoFileName());
+    } catch (error) {
+      setDownloadError(error instanceof Error ? error.message : "File PNG tidak dapat dibuat. Coba unduh kembali.");
+    } finally {
       setExporting(false);
-      if (!blob) {
-        setDownloadError("File PNG tidak dapat dibuat. Coba unduh kembali.");
-        return;
+    }
+  };
+
+  const sharePhoto = async () => {
+    const canvas = canvasRef.current;
+    if (!canvas) {
+      setDownloadError("Hasil foto belum siap. Tunggu hingga preview selesai dimuat.");
+      return;
+    }
+    setExporting(true);
+    setDownloadError("");
+    setShareNotice("");
+    try {
+      const fileName = getPhotoFileName();
+      const file = new File([await canvasToPng(canvas)], fileName, { type: "image/png" });
+      if (typeof navigator.share === "function" && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: "Nexvora Photobooth",
+          text: "My Nexvora photobooth photo",
+        });
+        setShareNotice("Photo is ready to share.");
+      } else {
+        savePng(file, fileName);
+        setShareNotice("Direct sharing is unavailable here, so the PNG was downloaded. Share it from your device.");
       }
-      const now = new Date();
-      const stamp = `${now.getFullYear()}${twoDigits(now.getMonth() + 1)}${twoDigits(now.getDate())}_${twoDigits(now.getHours())}${twoDigits(now.getMinutes())}${twoDigits(now.getSeconds())}`;
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = `NEXVORA_PHOTOBOOTH_${stamp}.png`;
-      anchor.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }, "image/png");
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") return;
+      setDownloadError(error instanceof Error ? error.message : "Foto tidak dapat dibagikan. Coba unduh PNG.");
+    } finally {
+      setExporting(false);
+    }
   };
 
   const switchCamera = () => {
@@ -452,9 +483,10 @@ export default function Studio() {
               {flash && <div className="shutter-flash" />}
             </div>
             <div className="camera-controls">
-              {showResult ? <><div className="result-count"><Check size={15} /> {photos.length} {photos.length === 1 ? "shot" : "shots"} ready</div><button className="button-secondary" onClick={retakeAll}><RotateCcw size={15} /> Retake set</button><button className="button-primary download-button" onClick={downloadPhoto} disabled={exporting}>{exporting ? <LoaderCircle className="spin" size={16} /> : <Download size={16} />}{exporting ? "PREPARING…" : "DOWNLOAD PNG"}</button></> :
+              {showResult ? <><div className="result-count"><Check size={15} /> {photos.length} {photos.length === 1 ? "shot" : "shots"} ready</div><button className="button-secondary" onClick={retakeAll}><RotateCcw size={15} /> Retake set</button><button className="button-secondary share-button" onClick={() => void sharePhoto()} disabled={exporting} aria-label="Share photo" title="Share photo"><Share2 size={15} /><span>SHARE</span></button><button className="button-primary download-button" onClick={() => void downloadPhoto()} disabled={exporting}>{exporting ? <LoaderCircle className="spin" size={16} /> : <Download size={16} />}{exporting ? "PREPARING…" : "DOWNLOAD PNG"}</button></> :
                 <><div className="capture-progress">{Array.from({ length: photoCount }, (_, index) => <span key={index} className={index < photos.length ? "progress-shot done" : "progress-shot"}>{index < photos.length ? <Check size={11} /> : index + 1}</span>)}<span className="progress-caption">{retakeIndex !== null ? `RETAKE PHOTO ${retakeIndex + 1}` : `${photos.length} OF ${photoCount} CAPTURED`}</span></div><button className="button-secondary stop-button" onClick={() => { stopCamera(); setCameraError(""); }} disabled={!streamActive}><StopCircle size={16} /> Stop</button><button className="capture-button" onClick={beginCountdown} disabled={!streamActive || isCapturing} aria-label="Take photo"><span><Camera size={22} /></span></button></>}
             </div>
+            {showResult && shareNotice && <p className="share-notice" role="status">{shareNotice}</p>}
             {showResult && <div className="qr-download-panel">
               <div className="qr-panel-icon"><QrCode size={18} /></div>
               <div className="qr-panel-copy"><strong>Download on your phone</strong><span>Scan this QR to save your finished print. It expires in 24 hours.</span></div>
@@ -511,4 +543,28 @@ function FrameMiniature({ kind, index }: { kind: string; index: number }) {
 
 function twoDigits(value: number): string {
   return String(value).padStart(2, "0");
+}
+
+function getPhotoFileName(): string {
+  const now = new Date();
+  const stamp = `${now.getFullYear()}${twoDigits(now.getMonth() + 1)}${twoDigits(now.getDate())}_${twoDigits(now.getHours())}${twoDigits(now.getMinutes())}${twoDigits(now.getSeconds())}`;
+  return `NEXVORA_PHOTOBOOTH_${stamp}.png`;
+}
+
+function canvasToPng(canvas: HTMLCanvasElement): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error("File PNG tidak dapat dibuat. Coba kembali."));
+    }, "image/png");
+  });
+}
+
+function savePng(blob: Blob, fileName: string): void {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = fileName;
+  anchor.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

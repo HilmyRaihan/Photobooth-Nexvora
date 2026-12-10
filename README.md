@@ -35,17 +35,17 @@ QR downloads require a Vercel Blob store:
 3. For local QR testing, connect the store to the Development environment and pull the variables with `vercel env pull`.
 4. Deploy the app over HTTPS. A QR created on `localhost` only links back to that same computer; phones need a deployed, reachable URL.
 
-When a photo session finishes, the composed PNG is uploaded to private storage to create a QR link. Uploads and download links use short-lived Vercel-signed URLs rather than a static read-write token. The QR download link expires after 24 hours, and the blob is configured for automatic one-day expiration by Vercel. QR uploads are limited to PNG files up to 10 MB.
+When a photo session finishes, the composed PNG is uploaded to private storage to create a QR link. Uploads and download links use short-lived Vercel-signed URLs rather than a static read-write token. The QR download link expires after 24 hours, and the blob is configured for automatic one-day expiration by Vercel. QR uploads are limited to PNG files up to 10 MB. Sharing or downloading the PNG directly does not require Blob storage.
 
 ## Studio flow
 
 1. Open **Start Photobooth**, then allow camera access.
 2. Select a 1–4 photo session, a film look, and a frame.
 3. Use **Fine tune** for brightness, contrast, saturation, temperature, and grain.
-4. Capture each shot after its countdown. The finished composition can be re-filtered, reframed, selectively retaken, or downloaded as a high-resolution PNG.
+4. Capture each shot after its countdown. The finished composition can be re-filtered, reframed, selectively retaken, downloaded as a high-resolution PNG, or shared through the device's share sheet (such as AirDrop or a messaging app). If file sharing is unavailable, the Share button downloads the PNG instead.
 
 Frame definitions live in `lib/photobooth.ts` (`FRAMES`). The Canvas compositor renders frame art, event details, photo slots, and the local device date. Add a frame by defining its type and metadata, then extending the drawing styles in `drawPhotobooth`.
 
 ## Privacy
 
-Camera streams are stopped when the studio is left or the camera is stopped. Captured images stay in page memory until a session completes; then the final print is uploaded to private Vercel Blob storage so another device can download it from the QR. The QR link expires after 24 hours, and Vercel automatically expires the stored blob. Filter, frame, and manual-adjustment preferences are stored in browser localStorage.
+Camera streams are stopped when the studio is left or the camera is stopped. Captured images stay in page memory. QR downloads upload the final print to private Vercel Blob storage so another device can download it; the QR link expires after 24 hours, and Vercel automatically expires the stored blob. Filter, frame, and manual-adjustment preferences are stored in browser localStorage.
