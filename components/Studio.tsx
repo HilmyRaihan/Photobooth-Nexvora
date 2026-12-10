@@ -166,7 +166,12 @@ export default function Studio() {
       setQrState("ready");
     } catch (error) {
       setQrState("error");
-      setQrError(error instanceof Error ? error.message : "QR download gagal dibuat. Silakan coba kembali.");
+      const message = error instanceof Error ? error.message : "";
+      if (message.includes("Failed to retrieve the client token") || message.includes("Failed to retrieve the presigned URL")) {
+        setQrError("Deployment belum mendapat URL upload dari Vercel Blob. Pastikan private Blob store terhubung ke environment Production, lalu redeploy branch main.");
+      } else {
+        setQrError(message || "QR download gagal dibuat. Silakan coba kembali.");
+      }
     }
   }, [compositionRevision, showResult]);
 

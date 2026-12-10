@@ -7,7 +7,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (!isSameOriginRequest(request)) {
     return NextResponse.json({ error: "Permintaan unggah tidak valid." }, { status: 403 });
   }
-  if (!process.env.BLOB_STORE_ID || !process.env.BLOB_WEBHOOK_PUBLIC_KEY) {
+  if (!process.env.BLOB_STORE_ID) {
     return NextResponse.json(
       { error: "Vercel Blob belum terhubung ke project. Hubungkan private Blob store dan redeploy." },
       { status: 503 },
@@ -19,7 +19,6 @@ export async function POST(request: Request): Promise<NextResponse> {
     const response = await handleUploadPresigned({
       body,
       request,
-      webhookPublicKey: process.env.BLOB_WEBHOOK_PUBLIC_KEY,
       getSignedToken: async (pathname) => {
         if (!isPhotoPathname(pathname)) {
           throw new Error("Lokasi unggah foto tidak valid.");
