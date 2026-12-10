@@ -31,11 +31,11 @@ The app is compatible with Vercel; import the project and use the default Next.j
 QR downloads require a Vercel Blob store:
 
 1. In the Vercel project, create a **private** Blob store and connect it to this app.
-2. Enable the `BLOB_READ_WRITE_TOKEN` environment variable for the project (the read-write token is used only by server routes).
-3. For local QR testing, add the token to `.env.local` or pull it with `vercel env pull`.
+2. Ensure the project has the Blob connection's `BLOB_STORE_ID`, `BLOB_WEBHOOK_PUBLIC_KEY`, and Vercel OIDC credentials. Do not configure a static read-write token; uploads use short-lived, path-scoped signed URLs. Redeploy after connecting the store.
+3. For local QR testing, connect the store to the Development environment and pull the variables with `vercel env pull`.
 4. Deploy the app over HTTPS. A QR created on `localhost` only links back to that same computer; phones need a deployed, reachable URL.
 
-When a photo session finishes, the composed PNG is uploaded to private storage to create a QR link. The signed download link expires after 24 hours, and the blob is configured for automatic one-day expiration by Vercel. The photo is not publicly accessible through its storage URL. QR uploads are limited to PNG files up to 10 MB.
+When a photo session finishes, the composed PNG is uploaded to private storage to create a QR link. Uploads and download links use short-lived Vercel-signed URLs rather than a static read-write token. The QR download link expires after 24 hours, and the blob is configured for automatic one-day expiration by Vercel. QR uploads are limited to PNG files up to 10 MB.
 
 ## Studio flow
 

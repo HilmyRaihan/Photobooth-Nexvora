@@ -21,7 +21,7 @@ import {
   X,
 } from "lucide-react";
 import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
-import { upload } from "@vercel/blob/client";
+import { uploadPresigned } from "@vercel/blob/client";
 import QRCode from "qrcode";
 import {
   DEFAULT_SETTINGS,
@@ -65,7 +65,6 @@ export default function Studio() {
   const [compositionRevision, setCompositionRevision] = useState(0);
   const [qrState, setQrState] = useState<"idle" | "uploading" | "ready" | "error">("idle");
   const [qrData, setQrData] = useState("");
-  const [qrUrl, setQrUrl] = useState("");
   const [qrExpiresAt, setQrExpiresAt] = useState<number | null>(null);
   const [qrCompositionRevision, setQrCompositionRevision] = useState<number | null>(null);
   const [qrError, setQrError] = useState("");
@@ -139,7 +138,7 @@ export default function Studio() {
         throw new Error("File foto terlalu besar untuk membuat QR download.");
       }
 
-      const uploadedPhoto = await upload(`photos/${crypto.randomUUID()}.png`, file, {
+      const uploadedPhoto = await uploadPresigned(`photos/${crypto.randomUUID()}.png`, file, {
         access: "private",
         contentType: "image/png",
         handleUploadUrl: "/api/photos/upload",
@@ -162,7 +161,6 @@ export default function Studio() {
         color: { dark: "#252126", light: "#fffdfa" },
       });
       setQrData(qrImage);
-      setQrUrl(result.url);
       setQrExpiresAt(result.expiresAt);
       setQrCompositionRevision(compositionRevision);
       setQrState("ready");
@@ -317,7 +315,6 @@ export default function Studio() {
     setCanvasReady(false);
     setQrState("idle");
     setQrData("");
-    setQrUrl("");
     setQrExpiresAt(null);
     setQrCompositionRevision(null);
     setQrError("");
@@ -333,7 +330,6 @@ export default function Studio() {
     setCanvasReady(false);
     setQrState("idle");
     setQrData("");
-    setQrUrl("");
     setQrExpiresAt(null);
     setQrCompositionRevision(null);
     setQrError("");

@@ -1,13 +1,20 @@
-import { get } from "@vercel/blob";
+import { get, getDownloadUrl, issueSignedToken, presignUrl } from "@vercel/blob";
 import { NextResponse } from "next/server";
-import { isPhotoPathname, isSameOriginRequest, PHOTO_LINK_LIFETIME_MS, signPhotoLink } from "@/lib/photo-links";
+import {
+  isPhotoPathname,
+  isSameOriginRequest,
+  PHOTO_LINK_LIFETIME_MS,
+} from "@/lib/photo-links";
 
 export async function POST(request: Request): Promise<NextResponse> {
   if (!isSameOriginRequest(request)) {
     return NextResponse.json({ error: "Permintaan tautan tidak valid." }, { status: 403 });
   }
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
-    return NextResponse.json({ error: "Penyimpanan foto belum dikonfigurasi." }, { status: 503 });
+  if (!process.env.BLOB_STORE_ID) {
+    return NextResponse.json(
+      { error: "Vercel Blob belum terhubung ke project. Hubungkan private Blob store dan redeploy." },
+      { status: 503 },
+    );
   }
 
   try {
@@ -26,15 +33,24 @@ export async function POST(request: Request): Promise<NextResponse> {
     }
 
     const expiresAt = Date.now() + PHOTO_LINK_LIFETIME_MS;
-    const signature = signPhotoLink(pathname, expiresAt, process.env.BLOB_READ_WRITE_TOKEN);
-    const downloadUrl = new URL("/api/photos/download", request.url);
-    downloadUrl.searchParams.set("path", pathname);
-    downloadUrl.searchParams.set("expires", String(expiresAt));
-    downloadUrl.searchParams.set("signature", signature);
+    const token = await issueSignedToken({
+      pathname,
+      operations: ["get"],
+      validUntil: expiresAt,
+    });
+    const { presignedUrl } = await presignUrl(token, {
+      operation: "get",
+      pathname,
+      access: "private",
+      validUntil: expiresAt,
+    });
 
-    return NextResponse.json({ url: downloadUrl.toString(), expiresAt });
+    return NextResponse.json({ url: getDownloadUrl(presignedUrl), expiresAt });
   } catch (error) {
     console.error("Could not create temporary photo download link", error);
-    return NextResponse.json({ error: "QR download gagal dibuat. Silakan coba kembali." }, { status: 500 });
+    return NextResponse.json(
+      { error: "Vercel Blob tidak dapat membuat QR. Periksa koneksi Blob/OIDC di project lalu coba lagi." },
+      { status: 503 },
+    );
   }
 }

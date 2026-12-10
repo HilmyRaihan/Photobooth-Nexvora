@@ -65,27 +65,132 @@ export const DEFAULT_SETTINGS: FilterSettings = {
   grain: 0,
 };
 
-const FILTER_PRESETS: Record<FilterId, string> = {
-  original: "",
-  vintage: "sepia(28%) saturate(82%)",
-  retro: "sepia(18%) saturate(125%) contrast(92%)",
-  mono: "grayscale(100%)",
-  warm: "sepia(14%) saturate(118%)",
-  cool: "hue-rotate(10deg) saturate(85%)",
-  cream: "sepia(12%) brightness(105%) saturate(82%)",
-  grain: "contrast(108%) saturate(88%)",
-  dreamy: "brightness(108%) contrast(88%) saturate(92%)",
-  analog: "sepia(16%) contrast(112%) saturate(88%)",
+type FilterEffectType = "sepia" | "grayscale" | "hue" | "brightness" | "contrast" | "saturation";
+type FilterEffect = { type: FilterEffectType; value?: number };
+
+const FILTER_PRESETS: Record<FilterId, FilterEffect[]> = {
+  original: [],
+  vintage: [{ type: "sepia", value: 0.28 }, { type: "saturation", value: 0.82 }],
+  retro: [{ type: "sepia", value: 0.18 }, { type: "saturation", value: 1.25 }, { type: "contrast", value: 0.92 }],
+  mono: [{ type: "grayscale" }],
+  warm: [{ type: "sepia", value: 0.14 }, { type: "saturation", value: 1.18 }],
+  cool: [{ type: "hue", value: 10 }, { type: "saturation", value: 0.85 }],
+  cream: [{ type: "sepia", value: 0.12 }, { type: "brightness", value: 1.05 }, { type: "saturation", value: 0.82 }],
+  grain: [{ type: "contrast", value: 1.08 }, { type: "saturation", value: 0.88 }],
+  dreamy: [{ type: "brightness", value: 1.08 }, { type: "contrast", value: 0.88 }, { type: "saturation", value: 0.92 }],
+  analog: [{ type: "sepia", value: 0.16 }, { type: "contrast", value: 1.12 }, { type: "saturation", value: 0.88 }],
 };
 
 export function getFilterCss(filter: FilterId, settings: FilterSettings): string {
   const preset = FILTER_PRESETS[filter];
   return [
-    preset,
+    ...preset.map(({ type, value = 1 }) => {
+      if (type === "grayscale") return "grayscale(100%)";
+      if (type === "hue") return `hue-rotate(${value}deg)`;
+      if (type === "sepia") return `sepia(${value * 100}%)`;
+      if (type === "brightness") return `brightness(${value * 100}%)`;
+      if (type === "contrast") return `contrast(${value * 100}%)`;
+      return `saturate(${value * 100}%)`;
+    }),
     `brightness(${settings.brightness}%)`,
     `contrast(${settings.contrast}%)`,
     `saturate(${settings.saturation}%)`,
   ].filter(Boolean).join(" ");
+}
+
+function applyPixelFilters(
+  pixels: ImageData,
+  filter: FilterId,
+  settings: FilterSettings,
+): void {
+  const preset = FILTER_PRESETS[filter];
+  const data = pixels.data;
+
+  for (let index = 0; index < data.length; index += 4) {
+    let red = data[index];
+    let green = data[index + 1];
+    let blue = data[index + 2];
+
+    for (const effect of preset) {
+      const amount = effect.value ?? 1;
+      if (effect.type === "grayscale") {
+        const gray = red * 0.213 + green * 0.715 + blue * 0.072;
+        red = gray;
+        green = gray;
+        blue = gray;
+      } else if (effect.type === "sepia") {
+        const sepiaRed = red * 0.393 + green * 0.769 + blue * 0.189;
+        const sepiaGreen = red * 0.349 + green * 0.686 + blue * 0.168;
+        const sepiaBlue = red * 0.272 + green * 0.534 + blue * 0.131;
+        red += (sepiaRed - red) * amount;
+        green += (sepiaGreen - green) * amount;
+        blue += (sepiaBlue - blue) * amount;
+      } else if (effect.type === "hue") {
+        const radians = (amount * Math.PI) / 180;
+        [red, green, blue] = rotateHue(red, green, blue, Math.cos(radians), Math.sin(radians));
+      } else if (effect.type === "brightness") {
+        red *= amount;
+        green *= amount;
+        blue *= amount;
+      } else if (effect.type === "contrast") {
+        [red, green, blue] = adjustContrast(red, green, blue, amount);
+      } else {
+        [red, green, blue] = adjustSaturation(red, green, blue, amount);
+      }
+    }
+
+    red *= settings.brightness / 100;
+    green *= settings.brightness / 100;
+    blue *= settings.brightness / 100;
+    [red, green, blue] = adjustContrast(red, green, blue, settings.contrast / 100);
+    [red, green, blue] = adjustSaturation(
+      red,
+      green,
+      blue,
+      settings.saturation / 100,
+    );
+
+    data[index] = red;
+    data[index + 1] = green;
+    data[index + 2] = blue;
+  }
+}
+
+function adjustSaturation(red: number, green: number, blue: number, amount: number): [number, number, number] {
+  const luminance = red * 0.213 + green * 0.715 + blue * 0.072;
+  return [
+    luminance + (red - luminance) * amount,
+    luminance + (green - luminance) * amount,
+    luminance + (blue - luminance) * amount,
+  ];
+}
+
+function adjustContrast(red: number, green: number, blue: number, amount: number): [number, number, number] {
+  return [
+    (red - 128) * amount + 128,
+    (green - 128) * amount + 128,
+    (blue - 128) * amount + 128,
+  ];
+}
+
+function rotateHue(
+  red: number,
+  green: number,
+  blue: number,
+  cosine: number,
+  sine: number,
+): [number, number, number] {
+  return [
+    red * (0.213 + cosine * 0.787 - sine * 0.213) +
+      green * (0.715 - cosine * 0.715 - sine * 0.715) +
+      blue * (0.072 - cosine * 0.072 + sine * 0.928),
+    red * (0.213 - cosine * 0.213 + sine * 0.143) +
+      green * (0.715 + cosine * 0.285 + sine * 0.140) +
+      blue * (0.072 - cosine * 0.072 - sine * 0.283),
+    red * (0.213 - cosine * 0.213 - sine * 0.787) +
+      green * (0.715 - cosine * 0.715 + sine * 0.715) +
+      blue * (0.072 + cosine * 0.928 + sine * 0.072),
+  ];
 }
 
 export function getTemperatureColor(temperature: number): string | null {
@@ -203,10 +308,22 @@ function drawCoverImage(
   const scale = Math.max(width / image.width, height / image.height);
   const drawWidth = image.width * scale;
   const drawHeight = image.height * scale;
-  ctx.save();
-  ctx.filter = getFilterCss(filter, settings) || "none";
-  ctx.drawImage(image, x + (width - drawWidth) / 2, y + (height - drawHeight) / 2, drawWidth, drawHeight);
-  ctx.restore();
+  const filteredCanvas = document.createElement("canvas");
+  filteredCanvas.width = Math.max(1, Math.round(width));
+  filteredCanvas.height = Math.max(1, Math.round(height));
+  const filteredContext = filteredCanvas.getContext("2d", { willReadFrequently: true });
+  if (!filteredContext) throw new Error("Canvas tidak dapat memproses filter foto.");
+  filteredContext.drawImage(
+    image,
+    (filteredCanvas.width - drawWidth) / 2,
+    (filteredCanvas.height - drawHeight) / 2,
+    drawWidth,
+    drawHeight,
+  );
+  const imageData = filteredContext.getImageData(0, 0, filteredCanvas.width, filteredCanvas.height);
+  applyPixelFilters(imageData, filter, settings);
+  filteredContext.putImageData(imageData, 0, 0);
+  ctx.drawImage(filteredCanvas, x, y, width, height);
 }
 
 function drawGrain(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, intensity: number): void {
