@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import NextImage from "next/image";
+import { DeviceDate } from "@/components/DeviceDate";
 import {
   ArrowLeft,
   ArrowRight,
@@ -521,7 +522,7 @@ export default function Studio() {
           <div className="selected-frame-note"><span>SELECTED PRINT</span><strong>{selectedFrame.name}</strong><small>High-resolution PNG · 1200 × 1800</small></div>
         </aside>
       </div>
-      <footer className="studio-footer"><span>© 2026 CEKREKIN PHOTOBOOTH BY HILMY</span><span>CEKREKIN MAKE MOMENT EVERYWHERE</span></footer>
+      <footer className="studio-footer"><span>© <DeviceDate format="year" /> CEKREKIN PHOTOBOOTH BY HILMY</span><span>CEKREKIN MAKE MOMENT EVERYWHERE</span></footer>
     </main>
   );
 }

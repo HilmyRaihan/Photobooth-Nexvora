@@ -1,5 +1,6 @@
 import Link from "next/link";
 import NextImage from "next/image";
+import { DeviceDate } from "@/components/DeviceDate";
 import {
   ArrowDown,
   ArrowRight,
@@ -34,7 +35,7 @@ export default function Home() {
 
       <section className="hero-section">
         <div className="hero-copy">
-          <p className="eyebrow"><span /> AN OPEN-AIR PHOTO STUDIO <span>EST. 2026</span></p>
+          <p className="eyebrow"><span /> AN OPEN-AIR PHOTO STUDIO <span>TODAY · <DeviceDate format="short" /></span></p>
           <h1>Capture your<br /><em>moment.</em></h1>
           <p className="hero-description">
             A little flash, a little nostalgia. Create your own vintage photobooth
@@ -58,7 +59,7 @@ export default function Home() {
             <div className="print-window print-window-one"><span className="sun-disc" /><span className="hill hill-back" /><span className="hill hill-front" /></div>
             <div className="print-window print-window-two"><span className="sun-disc" /><span className="hill hill-back" /><span className="hill hill-front" /></div>
             <div className="print-window print-window-three"><span className="sun-disc" /><span className="hill hill-back" /><span className="hill hill-front" /></div>
-            <div className="print-footer"><span>CEKREKIN MAKE MOMENT EVERYWHERE</span><span>10 DEC · 2026</span></div>
+            <div className="print-footer"><span>CEKREKIN MAKE MOMENT EVERYWHERE</span><span><DeviceDate format="short" /></span></div>
           </div>
           <div className="floating-stamp"><ScanFace size={18} /><span>MADE<br />OF MOMENTS</span></div>
           <div className="art-caption"><span>FIG. 01</span> A keepsake from the in-between.</div>

@@ -1,3 +1,5 @@
+import { formatDeviceDate } from "@/lib/device-date";
+
 export type FilterId =
   | "original"
   | "vintage"
@@ -518,5 +520,5 @@ function drawBarcode(ctx: CanvasRenderingContext2D, x: number, y: number, width:
 }
 
 function formatDate(): string {
-  return new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" }).toUpperCase();
+  return formatDeviceDate(new Date(), "long");
 }
