@@ -35,8 +35,8 @@ a { color: inherit; text-decoration: none; }
 .nav-cta { display: flex; align-items: center; gap: 12px; font-size: 11px; font-weight: 700; letter-spacing: .035em; }
 .nav-cta svg, .footer-link svg:last-child { transition: transform .2s ease; }
 .nav-cta:hover svg, .footer-link:hover svg:last-child { transform: translateX(3px); }
-.event-note { display: flex; align-items: center; gap: 8px; color: #696a6b; font-size: 10px; letter-spacing: .04em; }
-.status-dot, .privacy-chip > span { width: 7px; height: 7px; display: inline-block; border-radius: 50%; background: #759783; box-shadow: 0 0 0 3px rgba(117, 151, 131, .13); }
+.event-note { display: flex; align-items: center; color: #696a6b; font-size: 10px; letter-spacing: .04em; white-space: nowrap; }
+.privacy-chip > span { width: 7px; height: 7px; display: inline-block; border-radius: 50%; background: #759783; box-shadow: 0 0 0 3px rgba(117, 151, 131, .13); }
 
 .hero-section { min-height: 624px; max-width: 1440px; padding: 77px 10.1% 70px; margin: auto; display: grid; grid-template-columns: 1fr 1.04fr; align-items: center; gap: 54px; }
 .hero-copy { padding: 8px 0 0 0; position: relative; z-index: 1; }
@@ -124,6 +124,7 @@ a { color: inherit; text-decoration: none; }
 .studio-back { display: inline-flex; align-items: center; gap: 9px; color: #6f6b66; font-size: 10px; transition: color .2s ease; }
 .studio-back:hover { color: var(--wine); }
 .studio-header .brand-lockup { justify-self: center; }
+.studio-tagline { justify-self: end; color: #605e5c; font-size: 10px; letter-spacing: .03em; white-space: nowrap; }
 .studio-title-row { max-width: 1440px; margin: 0 auto; padding: 28px 0 20px; display: flex; align-items: end; justify-content: space-between; }
 .studio-title-row h1 { margin: 8px 0 0; font: 500 29px var(--font-serif); letter-spacing: -.04em; }
 .privacy-chip { display: flex; align-items: center; gap: 9px; padding: 9px 12px; border: 1px solid #e4dfd6; border-radius: 99px; background: rgba(255,255,255,.47); color: #77736d; font-size: 9px; }
@@ -368,6 +369,7 @@ a { color: inherit; text-decoration: none; }
   .studio-header .brand-logo { width: 19px; height: 19px; }
   .studio-header .brand-name { font-size: 8px; }
   .studio-header .brand-name small { font-size: 7px; }
+  .studio-tagline { font-size: 6px; letter-spacing: 0; }
   .studio-back { gap: 4px; }
   .studio-back span { display: none; }
   .studio-title-row { padding: 18px 0 13px; align-items: center; }

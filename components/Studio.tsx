@@ -426,6 +426,7 @@ export default function Studio() {
       <header className="studio-header">
         <Link href="/" className="studio-back"><ArrowLeft size={17} /><span>Back to home</span></Link>
         <Link href="/" className="brand-lockup" aria-label="Cekrekin Photobooth by Hilmy"><NextImage className="brand-logo" src="/cekrekin-logo.png" alt="Cekrekin Photobooth by Hilmy" width={52} height={52} /><span className="brand-name">Cekrekin Photobooth<small>by Hilmy</small></span></Link>
+        <span className="studio-tagline">Cekrekin Make moment everywhere</span>
       </header>
 
       <div className="studio-title-row">
@@ -520,7 +521,7 @@ export default function Studio() {
           <div className="selected-frame-note"><span>SELECTED PRINT</span><strong>{selectedFrame.name}</strong><small>High-resolution PNG · 1200 × 1800</small></div>
         </aside>
       </div>
-      <footer className="studio-footer"><span>© 2026 CEKREKIN PHOTOBOOTH BY HILMY</span><span>MADE WITH A LITTLE NOSTALGIA <span className="footer-spark">✳</span> UBSI UNDERGROUND</span></footer>
+      <footer className="studio-footer"><span>© 2026 CEKREKIN PHOTOBOOTH BY HILMY</span><span>CEKREKIN MAKE MOMENT EVERYWHERE</span></footer>
     </main>
   );
 }

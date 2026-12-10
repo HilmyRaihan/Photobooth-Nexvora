@@ -53,7 +53,7 @@ export const FRAMES: PhotoFrame[] = [
   { id: "burgundy", name: "Burgundy Minimalist", description: "A little bit dressed up", kind: "burgundy" },
   { id: "y2k", name: "Y2K Blue", description: "A bright blue daydream", kind: "y2k" },
   { id: "film", name: "Film Strip", description: "Straight from the darkroom", kind: "film" },
-  { id: "ubsi", name: "UBSI Underground", description: "The Cekrekin event frame", kind: "ubsi" },
+  { id: "ubsi", name: "Cekrekin Signature", description: "Make moment everywhere", kind: "ubsi" },
   { id: "ticket", name: "Boarding Pass", description: "A ticket to your own moment", kind: "ticket" },
 ];
 
@@ -284,7 +284,7 @@ export function drawPhotobooth(
       ctx.fillStyle = "#201c1a";
       ctx.font = "700 27px Arial, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("• UBSI Underground •", 0, 0);
+      ctx.fillText("CEKREKIN MAKE MOMENT EVERYWHERE", 0, 0, slotHeight);
       ctx.restore();
     }
   });
@@ -366,8 +366,8 @@ function drawEventSide(ctx: CanvasRenderingContext2D, vertical: boolean): void {
   ctx.translate(123, 925);
   if (vertical) ctx.rotate(-Math.PI / 2);
   ctx.fillStyle = "#17191c";
-  ctx.font = "700 45px Arial, sans-serif";
-  ctx.fillText("UBSI Underground", 0, 0);
+  ctx.font = "700 40px Arial, sans-serif";
+  ctx.fillText("CEKREKIN MAKE MOMENT EVERYWHERE", 0, 0, 900);
   ctx.restore();
   ctx.fillStyle = "#8b1227";
   ctx.fillRect(58, 1535, 14, 170);
@@ -381,7 +381,7 @@ function drawEventFooter(ctx: CanvasRenderingContext2D, width: number, height: n
   ctx.fillStyle = "#fff9f0";
   ctx.textAlign = "left";
   ctx.font = "700 27px Arial, sans-serif";
-  ctx.fillText("CEKREKIN PHOTOBOOTH BY HILMY  /  UBSI UNDERGROUND", 54, height - 60);
+  ctx.fillText("CEKREKIN MAKE MOMENT EVERYWHERE", 54, height - 60, width - 260);
   ctx.textAlign = "right";
   ctx.font = "600 24px Arial, sans-serif";
   ctx.fillText(formatDate(), width - 54, height - 60);
