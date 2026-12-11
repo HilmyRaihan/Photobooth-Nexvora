@@ -7,6 +7,7 @@ import {
   Camera,
   ChevronRight,
   Download,
+  Plane,
   ScanFace,
   Sparkles,
 } from "lucide-react";
@@ -67,7 +68,7 @@ export default function Home() {
       </section>
 
       <section className="ticker" aria-label="Photobooth features">
-        <div>THOUGHTFULLY MADE FOR YOU <span>✳</span> YOUR CAMERA, YOUR RULES <span>✳</span> A LITTLE BIT ANALOG <span>✳</span> THOUGHTFULLY MADE FOR YOU <span>✳</span></div>
+        <div>THOUGHTFULLY MADE FOR YOU <span><Sparkles size={12} /></span> YOUR CAMERA, YOUR RULES <span><Sparkles size={12} /></span> A LITTLE BIT ANALOG <span><Sparkles size={12} /></span> THOUGHTFULLY MADE FOR YOU <span><Sparkles size={12} /></span></div>
       </section>
 
       <section id="how-it-works" className="steps-section">
@@ -80,7 +81,7 @@ export default function Home() {
 
       <section className="frames-teaser" id="frames">
         <div className="frame-teaser-copy"><p className="eyebrow">PRINT YOUR PERSONALITY</p><h2>Made for the<br /><em>little details.</em></h2><p>From deep burgundy borders to a boarding pass for somewhere lovely, choose a frame that feels like you.</p><Link href="/studio" className="text-link">Explore the studio <ArrowRight size={15} /></Link></div>
-        <div className="mini-frames" aria-hidden="true"><div className="mini-frame mini-frame-burgundy"><span>CEKREKIN</span><i /><i /><i /><small>MAKE MOMENT EVERYWHERE</small></div><div className="mini-frame mini-frame-ticket"><b>CEKREKIN ✈ USA&nbsp; CN</b><i /><i /><i /><small>DESTINATION · YOURS</small></div></div>
+        <div className="mini-frames" aria-hidden="true"><div className="mini-frame mini-frame-burgundy"><span>CEKREKIN</span><i /><i /><i /><small>MAKE MOMENT EVERYWHERE</small></div><div className="mini-frame mini-frame-ticket"><b>CEKREKIN <Plane size={9} /> USA&nbsp; CN</b><i /><i /><i /><small>DESTINATION · YOURS</small></div></div>
       </section>
 
       <footer className="site-footer">

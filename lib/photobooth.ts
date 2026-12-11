@@ -29,6 +29,8 @@ export type FrameId =
   | "ubsi"
   | "ticket";
 
+export type PrintShape = "portrait" | "square";
+
 export type PhotoFrame = {
   id: FrameId;
   name: string;
@@ -207,9 +209,10 @@ export function drawPhotobooth(
   frame: PhotoFrame,
   filter: FilterId,
   settings: FilterSettings,
+  shape: PrintShape = "portrait",
 ): void {
   const width = 1200;
-  const height = 1800;
+  const height = shape === "square" ? 1200 : 1800;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas is not available in this browser.");
   canvas.width = width;
@@ -234,9 +237,9 @@ export function drawPhotobooth(
   const right = isTicket ? 74 : 92;
   const top = isTicket ? 410 : 110;
   const bottom = isTicket ? 170 : 180;
-  const gap = isTicket ? 18 : 20;
   const slotWidth = width - left - right;
-  const slotHeight = (height - top - bottom - Math.max(0, images.length - 1) * gap) / Math.max(images.length, 1);
+  const slotAreaHeight = height - top - bottom;
+  const gap = isTicket ? 18 : 20;
   const radius = isTicket ? 26 : 20;
   const borderColor = frame.kind === "classic" ? "#79192b"
     : frame.kind === "cream" ? "#80654c"
@@ -244,49 +247,49 @@ export function drawPhotobooth(
         : frame.kind === "film" ? "#f7f0e8" : "#7f1024";
   const borderWidth = isTicket ? 9 : 8;
 
-  if (isTicket) drawTicketHeader(ctx, width);
+  if (isTicket) drawTicketHeader(ctx, width, height);
   if (frame.kind === "ubsi" || frame.kind === "burgundy") {
-    drawEventSide(ctx, true);
+    drawEventSide(ctx, true, height);
   }
-  if (frame.kind === "y2k") drawY2KDecor(ctx);
-  if (frame.kind === "film") drawFilmSprockets(ctx);
-  if (frame.kind === "cream") drawCreamDecor(ctx, width);
+  if (frame.kind === "y2k") drawY2KDecor(ctx, height);
+  if (frame.kind === "film") drawFilmSprockets(ctx, height);
+  if (frame.kind === "cream") drawCreamDecor(ctx, width, height);
   if (frame.kind === "classic") drawClassicHeader(ctx, width);
 
+  const slots = getPhotoSlots(left, top, slotWidth, slotAreaHeight, gap, images.length, shape);
   images.forEach((image, index) => {
-    const x = left;
-    const y = top + index * (slotHeight + gap);
+    const { x, y, width: photoWidth, height: photoHeight } = slots[index];
     ctx.save();
-    roundedPath(ctx, x, y, slotWidth, slotHeight, radius);
+    roundedPath(ctx, x, y, photoWidth, photoHeight, radius);
     ctx.clip();
     ctx.fillStyle = frame.kind === "film" ? "#353535" : "#e6e2df";
-    ctx.fillRect(x, y, slotWidth, slotHeight);
-    drawCoverImage(ctx, image, x, y, slotWidth, slotHeight, filter, settings);
+    ctx.fillRect(x, y, photoWidth, photoHeight);
+    drawContainedImage(ctx, image, x, y, photoWidth, photoHeight, filter, settings);
     const temperature = getTemperatureColor(settings.temperature);
     if (temperature) {
       ctx.globalCompositeOperation = "source-atop";
       ctx.fillStyle = temperature;
-      ctx.fillRect(x, y, slotWidth, slotHeight);
+      ctx.fillRect(x, y, photoWidth, photoHeight);
       ctx.globalCompositeOperation = "source-over";
     }
     if (settings.grain > 0 || filter === "grain" || filter === "analog") {
-      drawGrain(ctx, x, y, slotWidth, slotHeight, Math.max(settings.grain, filter === "grain" ? 22 : filter === "analog" ? 14 : 0));
+      drawGrain(ctx, x, y, photoWidth, photoHeight, Math.max(settings.grain, filter === "grain" ? 22 : filter === "analog" ? 14 : 0));
     }
     ctx.restore();
     ctx.save();
-    roundedPath(ctx, x, y, slotWidth, slotHeight, radius);
+    roundedPath(ctx, x, y, photoWidth, photoHeight, radius);
     ctx.strokeStyle = borderColor;
     ctx.lineWidth = borderWidth;
     ctx.stroke();
     ctx.restore();
     if (isTicket) {
       ctx.save();
-      ctx.translate(50, y + slotHeight / 2);
+      ctx.translate(50, y + photoHeight / 2);
       ctx.rotate(-Math.PI / 2);
       ctx.fillStyle = "#201c1a";
       ctx.font = "700 27px Arial, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("CEKREKIN MAKE MOMENT EVERYWHERE", 0, 0, slotHeight);
+      ctx.fillText("CEKREKIN MAKE MOMENT EVERYWHERE", 0, 0, photoHeight);
       ctx.restore();
     }
   });
@@ -297,7 +300,42 @@ export function drawPhotobooth(
   else drawStandardFooter(ctx, width, height, frame);
 }
 
-function drawCoverImage(
+function getPhotoSlots(
+  left: number,
+  top: number,
+  areaWidth: number,
+  areaHeight: number,
+  gap: number,
+  count: number,
+  shape: PrintShape,
+): { x: number; y: number; width: number; height: number }[] {
+  if (shape === "square" && count > 1) {
+    const columns = count === 2 ? 1 : 2;
+    const rows = 2;
+    const cellWidth = (areaWidth - (columns - 1) * gap) / columns;
+    const cellHeight = (areaHeight - (rows - 1) * gap) / rows;
+    return Array.from({ length: count }, (_, index) => {
+      const column = columns === 1 ? 0 : index % columns;
+      const row = columns === 1 ? index : Math.floor(index / columns);
+      return {
+        x: left + column * (cellWidth + gap),
+        y: top + row * (cellHeight + gap),
+        width: cellWidth,
+        height: cellHeight,
+      };
+    });
+  }
+
+  const slotHeight = (areaHeight - Math.max(0, count - 1) * gap) / Math.max(count, 1);
+  return Array.from({ length: count }, (_, index) => ({
+    x: left,
+    y: top + index * (slotHeight + gap),
+    width: areaWidth,
+    height: slotHeight,
+  }));
+}
+
+function drawContainedImage(
   ctx: CanvasRenderingContext2D,
   image: HTMLImageElement,
   x: number,
@@ -307,7 +345,7 @@ function drawCoverImage(
   filter: FilterId,
   settings: FilterSettings,
 ): void {
-  const scale = Math.max(width / image.width, height / image.height);
+  const scale = Math.min(width / image.width, height / image.height);
   const drawWidth = image.width * scale;
   const drawHeight = image.height * scale;
   const filteredCanvas = document.createElement("canvas");
@@ -356,7 +394,7 @@ function roundedPath(ctx: CanvasRenderingContext2D, x: number, y: number, width:
   ctx.roundRect(x, y, width, height, radius);
 }
 
-function drawEventSide(ctx: CanvasRenderingContext2D, vertical: boolean): void {
+function drawEventSide(ctx: CanvasRenderingContext2D, vertical: boolean, height: number): void {
   ctx.fillStyle = "#15191e";
   ctx.textAlign = "center";
   ctx.font = "800 54px Arial, sans-serif";
@@ -365,16 +403,16 @@ function drawEventSide(ctx: CanvasRenderingContext2D, vertical: boolean): void {
   ctx.fillStyle = "#8b1227";
   ctx.fillRect(62, 407, 124, 8);
   ctx.save();
-  ctx.translate(123, 925);
+  ctx.translate(123, height * 0.6);
   if (vertical) ctx.rotate(-Math.PI / 2);
   ctx.fillStyle = "#17191c";
   ctx.font = "700 40px Arial, sans-serif";
-  ctx.fillText("CEKREKIN MAKE MOMENT EVERYWHERE", 0, 0, 900);
+  ctx.fillText("CEKREKIN MAKE MOMENT EVERYWHERE", 0, 0, height * 0.55);
   ctx.restore();
   ctx.fillStyle = "#8b1227";
-  ctx.fillRect(58, 1535, 14, 170);
+  ctx.fillRect(58, height - 165, 14, 110);
   ctx.fillStyle = "#17233b";
-  ctx.fillRect(86, 1535, 14, 170);
+  ctx.fillRect(86, height - 165, 14, 110);
 }
 
 function drawEventFooter(ctx: CanvasRenderingContext2D, width: number, height: number): void {
@@ -392,13 +430,14 @@ function drawEventFooter(ctx: CanvasRenderingContext2D, width: number, height: n
   ctx.fillText("CEKREKIN PHOTOBOOTH BY HILMY", width / 2, height - 25);
 }
 
-function drawTicketHeader(ctx: CanvasRenderingContext2D, width: number): void {
+function drawTicketHeader(ctx: CanvasRenderingContext2D, width: number, height: number): void {
   ctx.fillStyle = "#79192b";
   ctx.fillRect(0, 0, width, 76);
   ctx.fillStyle = "#fff";
   ctx.textAlign = "left";
   ctx.font = "700 32px Arial, sans-serif";
-  ctx.fillText("DETIK AIR  ✈", 235, 51);
+  ctx.fillText("DETIK AIR", 235, 51);
+  drawPlaneIcon(ctx, 420, 42, 22, "#fff");
   ctx.textAlign = "right";
   ctx.font = "800 34px Arial, sans-serif";
   ctx.fillText("USA  →  CN", width - 76, 51);
@@ -410,7 +449,8 @@ function drawTicketHeader(ctx: CanvasRenderingContext2D, width: number): void {
   ctx.fillText("CEKREKIN", 100, 205);
   ctx.fillStyle = "#79192b";
   ctx.font = "700 58px Arial, sans-serif";
-  ctx.fillText("✈  USA  →  CN", 548, 205);
+  drawPlaneIcon(ctx, 526, 196, 24, "#79192b");
+  ctx.fillText("USA  →  CN", 548, 205);
   ctx.fillStyle = "#292929";
   ctx.font = "600 24px Arial, sans-serif";
   ctx.fillText("NAME      —", 100, 290);
@@ -424,7 +464,7 @@ function drawTicketHeader(ctx: CanvasRenderingContext2D, width: number): void {
   ctx.setLineDash([6, 8]);
   ctx.beginPath();
   ctx.moveTo(76, 390);
-  ctx.lineTo(76, 1630);
+  ctx.lineTo(76, height - 170);
   ctx.stroke();
   ctx.setLineDash([]);
 }
@@ -457,33 +497,33 @@ function drawClassicHeader(ctx: CanvasRenderingContext2D, width: number): void {
   ctx.fillText("CEKREKIN PHOTOBOOTH BY HILMY", width / 2, 66);
 }
 
-function drawCreamDecor(ctx: CanvasRenderingContext2D, width: number): void {
+function drawCreamDecor(ctx: CanvasRenderingContext2D, width: number, height: number): void {
   ctx.strokeStyle = "rgba(104,77,51,.18)";
   ctx.lineWidth = 3;
-  ctx.strokeRect(28, 28, width - 56, 1740);
+  ctx.strokeRect(28, 28, width - 56, height - 56);
   ctx.fillStyle = "#80654c";
   ctx.textAlign = "center";
   ctx.font = "italic 31px Georgia, serif";
   ctx.fillText("a day to remember", width / 2, 75);
 }
 
-function drawY2KDecor(ctx: CanvasRenderingContext2D): void {
+function drawY2KDecor(ctx: CanvasRenderingContext2D, height: number): void {
   ctx.fillStyle = "#315bb2";
   ctx.textAlign = "center";
   ctx.font = "900 48px Arial, sans-serif";
-  ctx.fillText("CEKREKIN ✳ GOOD TIMES ✳", 600, 70);
+  ctx.fillText("CEKREKIN  ·  GOOD TIMES  ·", 600, 70);
   ctx.fillStyle = "#ff83b7";
   ctx.beginPath();
   ctx.arc(1080, 130, 52, 0, Math.PI * 2);
   ctx.fill();
   ctx.beginPath();
-  ctx.arc(115, 1640, 40, 0, Math.PI * 2);
+  ctx.arc(115, height - 80, 40, 0, Math.PI * 2);
   ctx.fill();
 }
 
-function drawFilmSprockets(ctx: CanvasRenderingContext2D): void {
+function drawFilmSprockets(ctx: CanvasRenderingContext2D, height: number): void {
   ctx.fillStyle = "#f7f0e8";
-  for (let y = 55; y < 1750; y += 84) {
+  for (let y = 55; y < height - 50; y += 84) {
     roundedPath(ctx, 35, y, 56, 42, 8);
     ctx.fill();
     roundedPath(ctx, 1109, y, 56, 42, 8);
@@ -517,6 +557,27 @@ function drawBarcode(ctx: CanvasRenderingContext2D, x: number, y: number, width:
     ctx.fillRect(cursor, y, bar, height);
     cursor += bar + 3;
   }
+}
+
+function drawPlaneIcon(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, color: string): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(-size / 2, -size / 10);
+  ctx.lineTo(-size / 9, -size / 10);
+  ctx.lineTo(size / 10, -size / 2);
+  ctx.lineTo(size / 4, -size / 2);
+  ctx.lineTo(size / 5, -size / 10);
+  ctx.lineTo(size / 2, 0);
+  ctx.lineTo(size / 5, size / 10);
+  ctx.lineTo(size / 4, size / 2);
+  ctx.lineTo(size / 10, size / 2);
+  ctx.lineTo(-size / 9, size / 10);
+  ctx.lineTo(-size / 2, size / 10);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
 }
 
 function formatDate(): string {
