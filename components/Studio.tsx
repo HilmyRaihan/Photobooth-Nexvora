@@ -35,6 +35,7 @@ import {
   FRAMES,
   FrameId,
   getFilterCss,
+  getPhotoSlotAspectRatio,
   getTemperatureColor,
 } from "@/lib/photobooth";
 
@@ -74,6 +75,7 @@ export default function Studio() {
   const [qrError, setQrError] = useState("");
 
   const selectedFrame = FRAMES.find((frame) => frame.id === frameId) ?? FRAMES[5];
+  const photoAspectRatio = getPhotoSlotAspectRatio(selectedFrame, photoCount);
   const cssFilter = getFilterCss(filter, settings);
   const temperatureColor = getTemperatureColor(settings.temperature);
 
@@ -499,8 +501,8 @@ export default function Studio() {
 
         <section className="camera-column">
           <div className={`camera-card ${showResult ? "result-camera-card" : ""}`}>
-            <div className="camera-card-top"><div className="camera-live"><span className={streamActive ? "live-dot active" : "live-dot"} />{showResult ? "YOUR PRINT" : streamActive ? "LIVE PREVIEW" : "CAMERA PREVIEW"}</div><span className="camera-ratio">{showResult ? "2:3" : "4:3"} <span>·</span> CEKREKIN</span></div>
-            <div className={`viewfinder ${showResult ? "show-result" : ""}`}>
+            <div className="camera-card-top"><div className="camera-live"><span className={streamActive ? "live-dot active" : "live-dot"} />{showResult ? "YOUR PRINT" : streamActive ? "LIVE PREVIEW" : "CAMERA PREVIEW"}</div><span className="camera-ratio">{showResult ? "2:3" : streamActive ? formatAspectRatio(photoAspectRatio) : "4:3"} <span>·</span> CEKREKIN</span></div>
+            <div className={`viewfinder ${showResult ? "show-result" : ""}`} style={{ aspectRatio: showResult ? "2 / 3" : streamActive ? String(photoAspectRatio) : "4 / 3" }}>
               <video ref={videoRef} className="camera-video" playsInline muted autoPlay style={{ filter: cssFilter || "none", transform: facingMode === "user" ? "scaleX(-1)" : undefined, visibility: showResult ? "hidden" : undefined }} />
               {!streamActive && !showResult && <div className="camera-empty"><div className="empty-icon"><Camera size={24} /></div><h3>Your little studio is ready.</h3><p>Allow camera access to see yourself in the frame.</p><button className="button-primary camera-start" onClick={() => void startCamera()}><Camera size={16} /> START CAMERA</button><small>Camera access is only used for this session.</small></div>}
               {showResult && <div className="result-canvas-wrap"><canvas ref={canvasRef} className="result-canvas" /></div>}
@@ -571,6 +573,12 @@ function FrameMiniature({ kind, index }: { kind: string; index: number }) {
 
 function twoDigits(value: number): string {
   return String(value).padStart(2, "0");
+}
+
+function formatAspectRatio(ratio: number): string {
+  return ratio >= 1
+    ? `${ratio.toFixed(1)}:1`
+    : `1:${(1 / ratio).toFixed(1)}`;
 }
 
 function getPhotoFileName(): string {

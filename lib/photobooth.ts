@@ -201,6 +201,11 @@ export function getTemperatureColor(temperature: number): string | null {
   return null;
 }
 
+export function getPhotoSlotAspectRatio(frame: PhotoFrame, count: number): number {
+  const { width, height } = getPhotoSlotLayout(frame, count);
+  return width / height;
+}
+
 export function drawPhotobooth(
   canvas: HTMLCanvasElement,
   images: HTMLImageElement[],
@@ -230,13 +235,7 @@ export function drawPhotobooth(
   const isTicket = frame.kind === "ticket";
   const isEvent = frame.kind === "ubsi" || frame.kind === "burgundy";
   const isFilm = frame.kind === "film";
-  const left = isTicket ? 112 : isEvent ? 244 : isFilm ? 140 : 92;
-  const right = isTicket ? 74 : 92;
-  const top = isTicket ? 410 : 110;
-  const bottom = isTicket ? 170 : 180;
-  const slotWidth = width - left - right;
-  const gap = isTicket ? 18 : 20;
-  const slotHeight = (height - top - bottom - Math.max(0, images.length - 1) * gap) / Math.max(images.length, 1);
+  const slot = getPhotoSlotLayout(frame, images.length);
   const radius = isTicket ? 26 : 20;
   const borderColor = frame.kind === "classic" ? "#79192b"
     : frame.kind === "cream" ? "#80654c"
@@ -254,16 +253,16 @@ export function drawPhotobooth(
   if (frame.kind === "classic") drawClassicHeader(ctx, width);
 
   images.forEach((image, index) => {
-    const x = left;
-    const y = top + index * (slotHeight + gap);
-    const photoWidth = slotWidth;
-    const photoHeight = slotHeight;
+    const x = slot.x;
+    const y = slot.y + index * (slot.height + slot.gap);
+    const photoWidth = slot.width;
+    const photoHeight = slot.height;
     ctx.save();
     roundedPath(ctx, x, y, photoWidth, photoHeight, radius);
     ctx.clip();
     ctx.fillStyle = frame.kind === "film" ? "#353535" : "#e6e2df";
     ctx.fillRect(x, y, photoWidth, photoHeight);
-    drawContainedImage(ctx, image, x, y, photoWidth, photoHeight, filter, settings);
+    drawCoverImage(ctx, image, x, y, photoWidth, photoHeight, filter, settings);
     const temperature = getTemperatureColor(settings.temperature);
     if (temperature) {
       ctx.globalCompositeOperation = "source-atop";
@@ -299,7 +298,27 @@ export function drawPhotobooth(
   else drawStandardFooter(ctx, width, height, frame);
 }
 
-function drawContainedImage(
+function getPhotoSlotLayout(frame: PhotoFrame, count: number): { x: number; y: number; width: number; height: number; gap: number } {
+  const width = 1200;
+  const height = 1800;
+  const isTicket = frame.kind === "ticket";
+  const isEvent = frame.kind === "ubsi" || frame.kind === "burgundy";
+  const isFilm = frame.kind === "film";
+  const left = isTicket ? 112 : isEvent ? 244 : isFilm ? 140 : 92;
+  const right = isTicket ? 74 : 92;
+  const top = isTicket ? 410 : 110;
+  const bottom = isTicket ? 170 : 180;
+  const gap = isTicket ? 18 : 20;
+  return {
+    x: left,
+    y: top,
+    width: width - left - right,
+    height: (height - top - bottom - Math.max(0, count - 1) * gap) / Math.max(count, 1),
+    gap,
+  };
+}
+
+function drawCoverImage(
   ctx: CanvasRenderingContext2D,
   image: HTMLImageElement,
   x: number,
@@ -309,7 +328,7 @@ function drawContainedImage(
   filter: FilterId,
   settings: FilterSettings,
 ): void {
-  const scale = Math.min(width / image.width, height / image.height);
+  const scale = Math.max(width / image.width, height / image.height);
   const drawWidth = image.width * scale;
   const drawHeight = image.height * scale;
   const filteredCanvas = document.createElement("canvas");

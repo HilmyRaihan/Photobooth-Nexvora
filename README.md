@@ -44,7 +44,7 @@ When a photo session finishes, the composed PNG is uploaded to private storage t
 3. Use **Fine tune** for brightness, contrast, saturation, temperature, and grain.
 4. Capture each shot after its countdown. The finished composition can be re-filtered, reframed, selectively retaken, downloaded as a high-resolution PNG, or shared through the device's share sheet (such as AirDrop or a messaging app). If file sharing is unavailable, the Share button downloads the PNG instead.
 
-Frame definitions live in `lib/photobooth.ts` (`FRAMES`). Captures use the same crop as the visible camera preview, and the final composition fits the complete captured image into each slot. The Canvas compositor stamps the local device date when it renders a print. The website preview and copyright year also use the device's local date and refresh every minute, so they roll over automatically each day. Add a frame by defining its type and metadata, then extending the drawing styles in `drawPhotobooth`.
+Frame definitions live in `lib/photobooth.ts` (`FRAMES`). The live camera preview matches the selected frame's photo-slot ratio; capture and composition use that same ratio so the photo fills its frame without an extra crop. The Canvas compositor stamps the local device date when it renders a print. The website preview and copyright year also use the device's local date and refresh every minute, so they roll over automatically each day. Add a frame by defining its type and metadata, then extending the drawing styles in `drawPhotobooth`.
 
 ## Privacy
 
