@@ -631,7 +631,7 @@ function RangeControl({ label, value, min, max, display, onChange }: {
 
 function FrameMiniature({ kind, index }: { kind: string; index: number }) {
   if (kind === "heart-ny") {
-    return <span className="frame-miniature miniature-heart miniature-heart-ny" aria-hidden="true"><b>CK</b><i /><strong>I <span className="miniature-symbol-heart" /> NY</strong></span>;
+    return <span className="frame-miniature miniature-heart miniature-heart-ny" aria-hidden="true"><b>CK</b><i /><strong>NY</strong></span>;
   }
   if (kind === "heart-mood") {
     return <span className="frame-miniature miniature-heart miniature-heart-mood" aria-hidden="true"><i /><i /><i /><b>CK</b></span>;

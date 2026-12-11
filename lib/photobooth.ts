@@ -370,11 +370,9 @@ function drawHeartNyFrame(
   ctx.font = "700 48px Arial, sans-serif";
   ctx.fillText("Cekrekin", 300, 91);
   ctx.fillRect(280, 200, 40, 220);
-  ctx.textAlign = "left";
+  ctx.textAlign = "center";
   ctx.font = "800 190px Arial, sans-serif";
-  ctx.fillText("I", 78, 1410);
-  ctx.fillText("NY", 320, 1410);
-  drawPixelHeart(ctx, 205, 1240, 94, 84, "#111");
+  ctx.fillText("NY", 300, 1410);
   for (let index = 0; index < 3; index += 1) {
     drawPixelHeart(ctx, 181 + index * 91, 1605, 52, 46, "#111");
   }
