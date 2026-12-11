@@ -36,10 +36,13 @@ import {
   FrameId,
   getFilterCss,
   getPhotoSlotAspectRatio,
+  getPhotoboothCanvasDimensions,
   getTemperatureColor,
 } from "@/lib/photobooth";
 
 type CameraOption = { deviceId: string; label: string };
+const PHOTO_COUNTS = [1, 2, 3, 4] as const;
+type PhotoCount = (typeof PHOTO_COUNTS)[number];
 
 export default function Studio() {
   const cameraColumnRef = useRef<HTMLElement>(null);
@@ -58,7 +61,7 @@ export default function Studio() {
   const [filter, setFilter] = useState<FilterId>("original");
   const [frameId, setFrameId] = useState<FrameId>("ubsi");
   const [settings, setSettings] = useState<FilterSettings>(DEFAULT_SETTINGS);
-  const [photoCount, setPhotoCount] = useState(3);
+  const [photoCount, setPhotoCount] = useState<PhotoCount>(3);
   const [photos, setPhotos] = useState<string[]>([]);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [isCapturing, setIsCapturing] = useState(false);
@@ -79,6 +82,9 @@ export default function Studio() {
 
   const selectedFrame = FRAMES.find((frame) => frame.id === frameId) ?? FRAMES[5];
   const photoAspectRatio = getPhotoSlotAspectRatio(selectedFrame, photoCount);
+  const printDimensions = getPhotoboothCanvasDimensions();
+  const printAspectRatio = printDimensions.width / printDimensions.height;
+  const printAspectLabel = "1:3";
   const cssFilter = getFilterCss(filter, settings);
   const temperatureColor = getTemperatureColor(settings.temperature);
 
@@ -91,7 +97,7 @@ export default function Studio() {
       const maxHeight = window.innerHeight * 0.68;
       if (!availableWidth || !maxHeight) return;
       const liveSize = fitAspectRatio(availableWidth, maxHeight, photoAspectRatio);
-      const resultSize = fitAspectRatio(availableWidth, maxHeight, 1 / 3);
+      const resultSize = fitAspectRatio(availableWidth, maxHeight, printAspectRatio);
       setLivePreviewSize((previous) =>
         previous?.width === liveSize.width && previous.height === liveSize.height ? previous : liveSize,
       );
@@ -108,7 +114,7 @@ export default function Studio() {
       observer.disconnect();
       window.removeEventListener("resize", updatePreviewSize);
     };
-  }, [photoAspectRatio]);
+  }, [photoAspectRatio, printAspectRatio]);
 
   useEffect(() => {
     const stored = window.localStorage.getItem("nex-vora-preferences");
@@ -119,7 +125,11 @@ export default function Studio() {
         settings?: Partial<FilterSettings>;
       };
       if (saved.filter && FILTERS.some((item) => item.id === saved.filter)) setFilter(saved.filter);
-      if (saved.frameId && FRAMES.some((item) => item.id === saved.frameId)) setFrameId(saved.frameId);
+      if (saved.frameId && FRAMES.some((item) => item.id === saved.frameId)) {
+        setFrameId(saved.frameId);
+        const savedFrame = FRAMES.find((item) => item.id === saved.frameId);
+        if (savedFrame?.photoCounts) setPhotoCount(savedFrame.photoCounts[0]);
+      }
       if (saved.settings) setSettings({ ...DEFAULT_SETTINGS, ...saved.settings });
     }
     setPreferencesLoaded(true);
@@ -421,6 +431,8 @@ export default function Studio() {
 
   const changeFrame = (nextFrame: FrameId) => {
     setFrameId(nextFrame);
+    const nextFrameConfig = FRAMES.find((frame) => frame.id === nextFrame);
+    if (!photos.length && nextFrameConfig?.photoCounts) setPhotoCount(nextFrameConfig.photoCounts[0]);
     setCompositionRevision((revision) => revision + 1);
     setShareNotice("");
   };
@@ -502,7 +514,7 @@ export default function Studio() {
           <section className="control-section">
             <div className="control-label"><span>SESSION</span><span>{photoCount} {photoCount === 1 ? "FRAME" : "FRAMES"}</span></div>
             <div className="count-options" role="group" aria-label="Number of photos">
-              {[1, 2, 3, 4].map((number) => <button key={number} className={photoCount === number ? "count-option selected" : "count-option"} onClick={() => { setPhotoCount(number); setPhotos([]); setShowResult(false); setRetakeIndex(null); }} aria-pressed={photoCount === number} disabled={photos.length > 0 || isCapturing || showResult}><strong>{number}</strong><span>{number === 1 ? "photo" : "photos"}</span></button>)}
+              {PHOTO_COUNTS.map((number) => <button key={number} className={photoCount === number ? "count-option selected" : "count-option"} onClick={() => { setPhotoCount(number); setPhotos([]); setShowResult(false); setRetakeIndex(null); }} aria-pressed={photoCount === number} disabled={photos.length > 0 || isCapturing || showResult || Boolean(selectedFrame.photoCounts && !selectedFrame.photoCounts.includes(number))}><strong>{number}</strong><span>{number === 1 ? "photo" : "photos"}</span></button>)}
             </div>
           </section>
 
@@ -532,18 +544,18 @@ export default function Studio() {
 
         <section className="camera-column" ref={cameraColumnRef}>
           <div className={`camera-card ${showResult ? "result-camera-card" : ""}`}>
-            <div className="camera-card-top"><div className="camera-live"><span className={streamActive ? "live-dot active" : "live-dot"} />{showResult ? "YOUR PRINT" : streamActive ? "LIVE PREVIEW" : "CAMERA PREVIEW"}</div><span className="camera-ratio">{showResult ? "1:3" : streamActive ? formatAspectRatio(photoAspectRatio) : "4:3"} <span>·</span> CEKREKIN</span></div>
+            <div className="camera-card-top"><div className="camera-live"><span className={streamActive ? "live-dot active" : "live-dot"} />{showResult ? "YOUR PRINT" : streamActive ? "LIVE PREVIEW" : "CAMERA PREVIEW"}</div><span className="camera-ratio">{showResult ? printAspectLabel : streamActive ? formatAspectRatio(photoAspectRatio) : "4:3"} <span>·</span> CEKREKIN</span></div>
             <div
-              className={`viewfinder ${showResult ? "show-result" : ""}`}
+              className={`viewfinder ${showResult ? "show-result" : ""} ${selectedFrame.kind.startsWith("heart-") && !showResult ? "heart-preview" : ""}`}
               style={showResult
                 ? resultPreviewSize
                   ? {
-                    aspectRatio: "1 / 3",
+                    aspectRatio: String(printAspectRatio),
                     width: `${resultPreviewSize.width}px`,
                     height: `${resultPreviewSize.height}px`,
                     marginInline: "auto",
                   }
-                  : { aspectRatio: "1 / 3" }
+                  : { aspectRatio: String(printAspectRatio) }
                 : streamActive && livePreviewSize
                   ? {
                     aspectRatio: String(photoAspectRatio),
@@ -590,15 +602,15 @@ export default function Studio() {
         <aside className="studio-panel frames-panel">
           <div className="panel-title"><span className="panel-index">02</span><div><h2>Pick a frame</h2><p>A little border, a big feeling.</p></div><Sparkles size={17} /></div>
           <div className="frame-list">
-            {FRAMES.map((frame, index) => <button key={frame.id} className={`frame-choice ${frameId === frame.id ? "selected" : ""}`} onClick={() => changeFrame(frame.id)} aria-pressed={frameId === frame.id}>
+            {FRAMES.map((frame, index) => <button key={frame.id} className={`frame-choice ${frameId === frame.id ? "selected" : ""}`} onClick={() => changeFrame(frame.id)} aria-pressed={frameId === frame.id} disabled={photos.length > 0 && Boolean(frame.photoCounts && !frame.photoCounts.includes(photoCount))}>
               <FrameMiniature kind={frame.kind} index={index} />
-              <span className="frame-choice-copy"><strong>{frame.name}</strong><small>{frame.description}</small></span>
+              <span className="frame-choice-copy"><strong>{frame.name}</strong><small>{frame.category ? `${frame.category} · ` : ""}{frame.description}</small></span>
               <span className="frame-selected">{frameId === frame.id && <Check size={13} />}</span>
             </button>)}
           </div>
           {showResult ? <div className="result-tools"><p className="control-label">TWEAK YOUR MOMENTS</p><p className="retake-help">Retake one frame, or start all over again. Your filter and frame stay selected.</p>{photos.map((_, index) => <button key={index} className="retake-row" onClick={() => beginRetake(index)}><span className="retake-thumb">{String(index + 1).padStart(2, "0")}</span><span>Retake photo {index + 1}</span><RotateCcw size={14} /></button>)}<button className="retake-all" onClick={retakeAll}><RotateCcw size={15} /> Retake all photos</button></div> :
-            <div className="frame-tip"><Sparkles size={15} /><span>The portrait print keeps the full camera preview without extra cropping.</span></div>}
-          <div className="selected-frame-note"><span>SELECTED PRINT</span><strong>{selectedFrame.name}</strong><small>High-res PNG · 1200 × 3600 · 2 × 6 in</small></div>
+            <div className="frame-tip"><Sparkles size={15} /><span>{selectedFrame.kind === "heart-ny" ? "One portrait fills a bold pixel heart for the I ♥ NY print." : selectedFrame.kind === "heart-mood" ? "Three or four portraits fill their own pixel-heart windows." : "The portrait print keeps the full camera preview without extra cropping."}</span></div>}
+          <div className="selected-frame-note"><span>SELECTED PRINT</span><strong>{selectedFrame.name}</strong><small>High-res PNG · {printDimensions.width} × {printDimensions.height} · 2 × 6 in</small></div>
         </aside>
       </div>
       <footer className="studio-footer"><span>© <DeviceDate format="year" /> CEKREKIN PHOTOBOOTH BY HILMY</span><span>CEKREKIN MAKE MOMENT EVERYWHERE</span></footer>
@@ -618,6 +630,12 @@ function RangeControl({ label, value, min, max, display, onChange }: {
 }
 
 function FrameMiniature({ kind, index }: { kind: string; index: number }) {
+  if (kind === "heart-ny") {
+    return <span className="frame-miniature miniature-heart miniature-heart-ny" aria-hidden="true"><b>CK</b><i /><strong>I <span className="miniature-symbol-heart" /> NY</strong></span>;
+  }
+  if (kind === "heart-mood") {
+    return <span className="frame-miniature miniature-heart miniature-heart-mood" aria-hidden="true"><i /><i /><i /><b>CK</b></span>;
+  }
   return <span className={`frame-miniature miniature-${kind}`} aria-hidden="true"><i /><i /><i /><b>{kind === "ticket" ? <Plane size={7} /> : index === 4 ? "35" : "CK"}</b></span>;
 }
 

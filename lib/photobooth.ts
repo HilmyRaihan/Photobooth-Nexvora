@@ -2,6 +2,48 @@ import { formatDeviceDate } from "@/lib/device-date";
 
 const PHOTO_STRIP_WIDTH = 1200;
 const PHOTO_STRIP_HEIGHT = 3600;
+const HEART_DESIGN_WIDTH = 600;
+const HEART_DESIGN_HEIGHT = 1800;
+const HEART_ROWS: readonly (readonly (readonly [number, number])[])[] = [
+  [[3, 5], [10, 12]],
+  [[2, 6], [9, 13]],
+  [[1, 7], [8, 14]],
+  [[0, 15]],
+  [[0, 15]],
+  [[1, 14]],
+  [[2, 13]],
+  [[3, 12]],
+  [[4, 11]],
+  [[5, 10]],
+  [[6, 9]],
+  [[7, 8]],
+  [[7, 8]],
+];
+type HeartSlot = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  objectPosition: { x: number; y: number };
+};
+
+const HEART_NY_SLOT: HeartSlot = {
+  x: 55, y: 565, width: 490, height: 460, objectPosition: { x: 0.5, y: 0.5 },
+};
+const HEART_MOOD_SLOTS: Record<3 | 4, readonly HeartSlot[]> = {
+  3: [
+    { x: 55, y: 80, width: 490, height: 420, objectPosition: { x: 0.5, y: 0.5 } },
+    { x: 55, y: 555, width: 490, height: 420, objectPosition: { x: 0.5, y: 0.5 } },
+    { x: 55, y: 1030, width: 490, height: 420, objectPosition: { x: 0.5, y: 0.5 } },
+  ],
+  4: [
+    { x: 55, y: 70, width: 490, height: 330, objectPosition: { x: 0.5, y: 0.5 } },
+    { x: 55, y: 430, width: 490, height: 330, objectPosition: { x: 0.5, y: 0.5 } },
+    { x: 55, y: 790, width: 490, height: 330, objectPosition: { x: 0.5, y: 0.5 } },
+    { x: 55, y: 1150, width: 490, height: 330, objectPosition: { x: 0.5, y: 0.5 } },
+  ],
+};
+const HEART_PIXEL_INSET = 14;
 
 export type FilterId =
   | "original"
@@ -30,13 +72,17 @@ export type FrameId =
   | "y2k"
   | "film"
   | "ubsi"
-  | "ticket";
+  | "ticket"
+  | "heart-ny"
+  | "heart-mood";
 
 export type PhotoFrame = {
   id: FrameId;
   name: string;
   description: string;
-  kind: "classic" | "cream" | "burgundy" | "y2k" | "film" | "ubsi" | "ticket";
+  kind: "classic" | "cream" | "burgundy" | "y2k" | "film" | "ubsi" | "ticket" | "heart-ny" | "heart-mood";
+  category?: string;
+  photoCounts?: readonly (1 | 2 | 3 | 4)[];
 };
 
 export const FILTERS: { id: FilterId; name: string; note: string }[] = [
@@ -60,6 +106,8 @@ export const FRAMES: PhotoFrame[] = [
   { id: "film", name: "Film Strip", description: "Straight from the darkroom", kind: "film" },
   { id: "ubsi", name: "Cekrekin Signature", description: "Make moment everywhere", kind: "ubsi" },
   { id: "ticket", name: "Boarding Pass", description: "A ticket to your own moment", kind: "ticket" },
+  { id: "heart-ny", name: "Cekrekin — I ♥ NY", description: "One pixel-heart portrait", kind: "heart-ny", category: "Retro / Editorial", photoCounts: [1] },
+  { id: "heart-mood", name: "Cekrekin — In the Mood for Love", description: "Three or four pixel-heart portraits", kind: "heart-mood", category: "Retro / Editorial", photoCounts: [3, 4] },
 ];
 
 export const DEFAULT_SETTINGS: FilterSettings = {
@@ -205,8 +253,19 @@ export function getTemperatureColor(temperature: number): string | null {
 }
 
 export function getPhotoSlotAspectRatio(frame: PhotoFrame, count: number): number {
+  if (frame.kind === "heart-ny") {
+    return (HEART_NY_SLOT.width - HEART_PIXEL_INSET * 2) / (HEART_NY_SLOT.height - HEART_PIXEL_INSET * 2);
+  }
+  if (frame.kind === "heart-mood") {
+    const slots = HEART_MOOD_SLOTS[count === 4 ? 4 : 3];
+    return (slots[0].width - HEART_PIXEL_INSET * 2) / (slots[0].height - HEART_PIXEL_INSET * 2);
+  }
   const { width, height } = getPhotoSlotLayout(frame, count);
   return width / height;
+}
+
+export function getPhotoboothCanvasDimensions(): { width: number; height: number } {
+  return { width: PHOTO_STRIP_WIDTH, height: PHOTO_STRIP_HEIGHT };
 }
 
 export function drawPhotobooth(
@@ -216,12 +275,17 @@ export function drawPhotobooth(
   filter: FilterId,
   settings: FilterSettings,
 ): void {
-  const width = PHOTO_STRIP_WIDTH;
-  const height = PHOTO_STRIP_HEIGHT;
+  const { width, height } = getPhotoboothCanvasDimensions();
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas is not available in this browser.");
   canvas.width = width;
   canvas.height = height;
+
+  if (frame.kind === "heart-ny" || frame.kind === "heart-mood") {
+    if (frame.kind === "heart-ny") drawHeartNyFrame(ctx, images, filter, settings);
+    else drawHeartMoodFrame(ctx, images, filter, settings);
+    return;
+  }
 
   const backgrounds: Record<PhotoFrame["kind"], string> = {
     classic: "#fffdf9",
@@ -231,6 +295,8 @@ export function drawPhotobooth(
     film: "#202020",
     ubsi: "#f7f0e8",
     ticket: "#fffdf9",
+    "heart-ny": "#fff",
+    "heart-mood": "#fff",
   };
   ctx.fillStyle = backgrounds[frame.kind];
   ctx.fillRect(0, 0, width, height);
@@ -265,17 +331,7 @@ export function drawPhotobooth(
     ctx.clip();
     ctx.fillStyle = frame.kind === "film" ? "#353535" : "#e6e2df";
     ctx.fillRect(x, y, photoWidth, photoHeight);
-    drawCoverImage(ctx, image, x, y, photoWidth, photoHeight, filter, settings);
-    const temperature = getTemperatureColor(settings.temperature);
-    if (temperature) {
-      ctx.globalCompositeOperation = "source-atop";
-      ctx.fillStyle = temperature;
-      ctx.fillRect(x, y, photoWidth, photoHeight);
-      ctx.globalCompositeOperation = "source-over";
-    }
-    if (settings.grain > 0 || filter === "grain" || filter === "analog") {
-      drawGrain(ctx, x, y, photoWidth, photoHeight, Math.max(settings.grain, filter === "grain" ? 22 : filter === "analog" ? 14 : 0));
-    }
+    drawProcessedPhoto(ctx, image, x, y, photoWidth, photoHeight, filter, settings);
     ctx.restore();
     ctx.save();
     roundedPath(ctx, x, y, photoWidth, photoHeight, radius);
@@ -299,6 +355,141 @@ export function drawPhotobooth(
   else if (isEvent) drawEventFooter(ctx, width, height);
   else if (isFilm) drawFilmFooter(ctx, width, height);
   else drawStandardFooter(ctx, width, height, frame);
+}
+
+function drawHeartNyFrame(
+  ctx: CanvasRenderingContext2D,
+  images: HTMLImageElement[],
+  filter: FilterId,
+  settings: FilterSettings,
+): void {
+  beginHeartFrame(ctx);
+  drawHeartSlot(ctx, HEART_NY_SLOT, images[0], filter, settings);
+  ctx.fillStyle = "#111";
+  ctx.textAlign = "center";
+  ctx.font = "700 48px Arial, sans-serif";
+  ctx.fillText("Cekrekin", 300, 91);
+  ctx.fillRect(280, 200, 40, 220);
+  ctx.textAlign = "left";
+  ctx.font = "800 190px Arial, sans-serif";
+  ctx.fillText("I", 78, 1410);
+  ctx.fillText("NY", 320, 1410);
+  drawPixelHeart(ctx, 205, 1240, 94, 84, "#111");
+  for (let index = 0; index < 3; index += 1) {
+    drawPixelHeart(ctx, 181 + index * 91, 1605, 52, 46, "#111");
+  }
+  ctx.restore();
+}
+
+function drawHeartMoodFrame(
+  ctx: CanvasRenderingContext2D,
+  images: HTMLImageElement[],
+  filter: FilterId,
+  settings: FilterSettings,
+): void {
+  beginHeartFrame(ctx);
+  const slots = HEART_MOOD_SLOTS[images.length === 4 ? 4 : 3];
+  slots.forEach((slot, index) => drawHeartSlot(ctx, slot, images[index], filter, settings));
+
+  ctx.fillStyle = "#111";
+  ctx.textAlign = "left";
+  ctx.font = "700 32px Arial, sans-serif";
+  ctx.fillText("Cekrekin", 60, 1640);
+  ctx.fillRect(285, 1585, 2, 72);
+  ctx.fillStyle = "#222";
+  ctx.font = "italic 26px Arial, sans-serif";
+  ctx.fillText("in the mood", 330, 1615);
+  ctx.fillText("for love", 330, 1650);
+  ctx.restore();
+}
+
+function beginHeartFrame(ctx: CanvasRenderingContext2D): void {
+  ctx.save();
+  ctx.scale(PHOTO_STRIP_WIDTH / HEART_DESIGN_WIDTH, PHOTO_STRIP_HEIGHT / HEART_DESIGN_HEIGHT);
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, HEART_DESIGN_WIDTH, HEART_DESIGN_HEIGHT);
+}
+
+function drawHeartSlot(
+  ctx: CanvasRenderingContext2D,
+  slot: HeartSlot,
+  image: HTMLImageElement | undefined,
+  filter: FilterId,
+  settings: FilterSettings,
+): void {
+  tracePixelHeart(ctx, slot.x, slot.y, slot.width, slot.height);
+  ctx.fillStyle = "#111";
+  ctx.fill();
+
+  const inner = {
+    x: slot.x + HEART_PIXEL_INSET,
+    y: slot.y + HEART_PIXEL_INSET,
+    width: slot.width - HEART_PIXEL_INSET * 2,
+    height: slot.height - HEART_PIXEL_INSET * 2,
+  };
+  tracePixelHeart(ctx, inner.x, inner.y, inner.width, inner.height);
+  ctx.fillStyle = "#fff";
+  ctx.fill();
+  if (image) {
+    ctx.save();
+    tracePixelHeart(ctx, inner.x, inner.y, inner.width, inner.height);
+    ctx.clip();
+    drawProcessedPhoto(ctx, image, inner.x, inner.y, inner.width, inner.height, filter, settings, slot.objectPosition);
+    ctx.restore();
+  }
+}
+
+function drawProcessedPhoto(
+  ctx: CanvasRenderingContext2D,
+  image: HTMLImageElement,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  filter: FilterId,
+  settings: FilterSettings,
+  objectPosition: { x: number; y: number } = { x: 0.5, y: 0.5 },
+): void {
+  drawCoverImage(ctx, image, x, y, width, height, filter, settings, objectPosition);
+  const temperature = getTemperatureColor(settings.temperature);
+  if (temperature) {
+    ctx.globalCompositeOperation = "source-atop";
+    ctx.fillStyle = temperature;
+    ctx.fillRect(x, y, width, height);
+    ctx.globalCompositeOperation = "source-over";
+  }
+  if (settings.grain > 0 || filter === "grain" || filter === "analog") {
+    drawGrain(ctx, x, y, width, height, Math.max(settings.grain, filter === "grain" ? 22 : filter === "analog" ? 14 : 0));
+  }
+}
+
+function tracePixelHeart(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number): void {
+  const cellWidth = width / 16;
+  const cellHeight = height / HEART_ROWS.length;
+  ctx.beginPath();
+  HEART_ROWS.forEach((segments, row) => {
+    segments.forEach(([start, end]) => {
+      ctx.rect(
+        x + start * cellWidth,
+        y + row * cellHeight,
+        (end - start + 1) * cellWidth,
+        cellHeight,
+      );
+    });
+  });
+}
+
+function drawPixelHeart(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  color: string,
+): void {
+  tracePixelHeart(ctx, x, y, width, height);
+  ctx.fillStyle = color;
+  ctx.fill();
 }
 
 function getPhotoSlotLayout(frame: PhotoFrame, count: number): { x: number; y: number; width: number; height: number; gap: number } {
@@ -329,6 +520,7 @@ function drawCoverImage(
   height: number,
   filter: FilterId,
   settings: FilterSettings,
+  objectPosition: { x: number; y: number },
 ): void {
   const scale = Math.max(width / image.width, height / image.height);
   const drawWidth = image.width * scale;
@@ -340,8 +532,8 @@ function drawCoverImage(
   if (!filteredContext) throw new Error("Canvas tidak dapat memproses filter foto.");
   filteredContext.drawImage(
     image,
-    (filteredCanvas.width - drawWidth) / 2,
-    (filteredCanvas.height - drawHeight) / 2,
+    (filteredCanvas.width - drawWidth) * objectPosition.x,
+    (filteredCanvas.height - drawHeight) * objectPosition.y,
     drawWidth,
     drawHeight,
   );
