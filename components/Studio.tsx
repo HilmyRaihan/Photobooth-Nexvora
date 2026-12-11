@@ -94,7 +94,8 @@ export default function Studio() {
 
     const updatePreviewSize = () => {
       const availableWidth = cameraColumn.clientWidth;
-      const maxHeight = window.innerHeight * 0.68;
+      const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+      const maxHeight = viewportHeight * 0.68;
       if (!availableWidth || !maxHeight) return;
       const liveSize = fitAspectRatio(availableWidth, maxHeight, photoAspectRatio);
       const resultSize = fitAspectRatio(availableWidth, maxHeight, printAspectRatio);
@@ -108,10 +109,12 @@ export default function Studio() {
 
     const observer = new ResizeObserver(updatePreviewSize);
     observer.observe(cameraColumn);
+    window.visualViewport?.addEventListener("resize", updatePreviewSize);
     window.addEventListener("resize", updatePreviewSize);
     updatePreviewSize();
     return () => {
       observer.disconnect();
+      window.visualViewport?.removeEventListener("resize", updatePreviewSize);
       window.removeEventListener("resize", updatePreviewSize);
     };
   }, [photoAspectRatio, printAspectRatio]);
@@ -609,7 +612,7 @@ export default function Studio() {
             </button>)}
           </div>
           {showResult ? <div className="result-tools"><p className="control-label">TWEAK YOUR MOMENTS</p><p className="retake-help">Retake one frame, or start all over again. Your filter and frame stay selected.</p>{photos.map((_, index) => <button key={index} className="retake-row" onClick={() => beginRetake(index)}><span className="retake-thumb">{String(index + 1).padStart(2, "0")}</span><span>Retake photo {index + 1}</span><RotateCcw size={14} /></button>)}<button className="retake-all" onClick={retakeAll}><RotateCcw size={15} /> Retake all photos</button></div> :
-            <div className="frame-tip"><Sparkles size={15} /><span>{selectedFrame.kind === "heart-ny" ? "One portrait fills a bold pixel heart for the I ♥ NY print." : selectedFrame.kind === "heart-mood" ? "Three or four portraits fill their own pixel-heart windows." : "The portrait print keeps the full camera preview without extra cropping."}</span></div>}
+            <div className="frame-tip"><Sparkles size={15} /><span>{selectedFrame.kind === "heart-ny" ? "One portrait fills a bold pixel heart for the I ♥ BKS print." : selectedFrame.kind === "heart-mood" ? "Three or four portraits fill their own pixel-heart windows." : "The portrait print keeps the full camera preview without extra cropping."}</span></div>}
           <div className="selected-frame-note"><span>SELECTED PRINT</span><strong>{selectedFrame.name}</strong><small>High-res PNG · {printDimensions.width} × {printDimensions.height} · 2 × 6 in</small></div>
         </aside>
       </div>
@@ -631,7 +634,7 @@ function RangeControl({ label, value, min, max, display, onChange }: {
 
 function FrameMiniature({ kind, index }: { kind: string; index: number }) {
   if (kind === "heart-ny") {
-    return <span className="frame-miniature miniature-heart miniature-heart-ny" aria-hidden="true"><b>CK</b><i /><strong>NY</strong></span>;
+    return <span className="frame-miniature miniature-heart miniature-heart-ny" aria-hidden="true"><b>CK</b><i /><strong>BKS</strong></span>;
   }
   if (kind === "heart-mood") {
     return <span className="frame-miniature miniature-heart miniature-heart-mood" aria-hidden="true"><i /><i /><i /><b>CK</b></span>;

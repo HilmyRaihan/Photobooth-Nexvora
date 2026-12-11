@@ -106,7 +106,7 @@ export const FRAMES: PhotoFrame[] = [
   { id: "film", name: "Film Strip", description: "Straight from the darkroom", kind: "film" },
   { id: "ubsi", name: "Cekrekin Signature", description: "Make moment everywhere", kind: "ubsi" },
   { id: "ticket", name: "Boarding Pass", description: "A ticket to your own moment", kind: "ticket" },
-  { id: "heart-ny", name: "Cekrekin — I ♥ NY", description: "One pixel-heart portrait", kind: "heart-ny", category: "Retro / Editorial", photoCounts: [1] },
+  { id: "heart-ny", name: "Cekrekin — I ♥ BKS", description: "One pixel-heart portrait", kind: "heart-ny", category: "Retro / Editorial", photoCounts: [1] },
   { id: "heart-mood", name: "Cekrekin — In the Mood for Love", description: "Three or four pixel-heart portraits", kind: "heart-mood", category: "Retro / Editorial", photoCounts: [3, 4] },
 ];
 
@@ -372,7 +372,7 @@ function drawHeartNyFrame(
   ctx.fillRect(280, 200, 40, 220);
   ctx.textAlign = "center";
   ctx.font = "800 190px Arial, sans-serif";
-  ctx.fillText("NY", 300, 1410);
+  ctx.fillText("BKS", 300, 1410);
   for (let index = 0; index < 3; index += 1) {
     drawPixelHeart(ctx, 181 + index * 91, 1605, 52, 46, "#111");
   }
