@@ -40,7 +40,7 @@ When a photo session finishes, the composed PNG is uploaded to private storage t
 ## Studio flow
 
 1. Open **Start Photobooth**, then allow camera access.
-2. Select a 1–4 photo session, a film look, a frame, and a portrait or square print.
+2. Select a 1–4 photo session, a film look, and a frame.
 3. Use **Fine tune** for brightness, contrast, saturation, temperature, and grain.
 4. Capture each shot after its countdown. The finished composition can be re-filtered, reframed, selectively retaken, downloaded as a high-resolution PNG, or shared through the device's share sheet (such as AirDrop or a messaging app). If file sharing is unavailable, the Share button downloads the PNG instead.
 

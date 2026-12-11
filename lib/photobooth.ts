@@ -29,8 +29,6 @@ export type FrameId =
   | "ubsi"
   | "ticket";
 
-export type PrintShape = "portrait" | "square";
-
 export type PhotoFrame = {
   id: FrameId;
   name: string;
@@ -209,10 +207,9 @@ export function drawPhotobooth(
   frame: PhotoFrame,
   filter: FilterId,
   settings: FilterSettings,
-  shape: PrintShape = "portrait",
 ): void {
   const width = 1200;
-  const height = shape === "square" ? 1200 : 1800;
+  const height = 1800;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas is not available in this browser.");
   canvas.width = width;
@@ -238,8 +235,8 @@ export function drawPhotobooth(
   const top = isTicket ? 410 : 110;
   const bottom = isTicket ? 170 : 180;
   const slotWidth = width - left - right;
-  const slotAreaHeight = height - top - bottom;
   const gap = isTicket ? 18 : 20;
+  const slotHeight = (height - top - bottom - Math.max(0, images.length - 1) * gap) / Math.max(images.length, 1);
   const radius = isTicket ? 26 : 20;
   const borderColor = frame.kind === "classic" ? "#79192b"
     : frame.kind === "cream" ? "#80654c"
@@ -256,9 +253,11 @@ export function drawPhotobooth(
   if (frame.kind === "cream") drawCreamDecor(ctx, width, height);
   if (frame.kind === "classic") drawClassicHeader(ctx, width);
 
-  const slots = getPhotoSlots(left, top, slotWidth, slotAreaHeight, gap, images.length, shape);
   images.forEach((image, index) => {
-    const { x, y, width: photoWidth, height: photoHeight } = slots[index];
+    const x = left;
+    const y = top + index * (slotHeight + gap);
+    const photoWidth = slotWidth;
+    const photoHeight = slotHeight;
     ctx.save();
     roundedPath(ctx, x, y, photoWidth, photoHeight, radius);
     ctx.clip();
@@ -298,41 +297,6 @@ export function drawPhotobooth(
   else if (isEvent) drawEventFooter(ctx, width, height);
   else if (isFilm) drawFilmFooter(ctx, width, height);
   else drawStandardFooter(ctx, width, height, frame);
-}
-
-function getPhotoSlots(
-  left: number,
-  top: number,
-  areaWidth: number,
-  areaHeight: number,
-  gap: number,
-  count: number,
-  shape: PrintShape,
-): { x: number; y: number; width: number; height: number }[] {
-  if (shape === "square" && count > 1) {
-    const columns = count === 2 ? 1 : 2;
-    const rows = 2;
-    const cellWidth = (areaWidth - (columns - 1) * gap) / columns;
-    const cellHeight = (areaHeight - (rows - 1) * gap) / rows;
-    return Array.from({ length: count }, (_, index) => {
-      const column = columns === 1 ? 0 : index % columns;
-      const row = columns === 1 ? index : Math.floor(index / columns);
-      return {
-        x: left + column * (cellWidth + gap),
-        y: top + row * (cellHeight + gap),
-        width: cellWidth,
-        height: cellHeight,
-      };
-    });
-  }
-
-  const slotHeight = (areaHeight - Math.max(0, count - 1) * gap) / Math.max(count, 1);
-  return Array.from({ length: count }, (_, index) => ({
-    x: left,
-    y: top + index * (slotHeight + gap),
-    width: areaWidth,
-    height: slotHeight,
-  }));
 }
 
 function drawContainedImage(

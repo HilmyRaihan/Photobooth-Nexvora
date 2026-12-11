@@ -36,7 +36,6 @@ import {
   FrameId,
   getFilterCss,
   getTemperatureColor,
-  PrintShape,
 } from "@/lib/photobooth";
 
 type CameraOption = { deviceId: string; label: string };
@@ -54,7 +53,6 @@ export default function Studio() {
   const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
   const [filter, setFilter] = useState<FilterId>("original");
   const [frameId, setFrameId] = useState<FrameId>("ubsi");
-  const [printShape, setPrintShape] = useState<PrintShape>("portrait");
   const [settings, setSettings] = useState<FilterSettings>(DEFAULT_SETTINGS);
   const [photoCount, setPhotoCount] = useState(3);
   const [photos, setPhotos] = useState<string[]>([]);
@@ -85,12 +83,10 @@ export default function Studio() {
       const saved = JSON.parse(stored) as {
         filter?: FilterId;
         frameId?: FrameId;
-        printShape?: PrintShape;
         settings?: Partial<FilterSettings>;
       };
       if (saved.filter && FILTERS.some((item) => item.id === saved.filter)) setFilter(saved.filter);
       if (saved.frameId && FRAMES.some((item) => item.id === saved.frameId)) setFrameId(saved.frameId);
-      if (saved.printShape === "portrait" || saved.printShape === "square") setPrintShape(saved.printShape);
       if (saved.settings) setSettings({ ...DEFAULT_SETTINGS, ...saved.settings });
     }
     setPreferencesLoaded(true);
@@ -98,8 +94,8 @@ export default function Studio() {
 
   useEffect(() => {
     if (!preferencesLoaded) return;
-    window.localStorage.setItem("nex-vora-preferences", JSON.stringify({ filter, frameId, printShape, settings }));
-  }, [filter, frameId, printShape, settings, preferencesLoaded]);
+    window.localStorage.setItem("nex-vora-preferences", JSON.stringify({ filter, frameId, settings }));
+  }, [filter, frameId, settings, preferencesLoaded]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -122,13 +118,13 @@ export default function Studio() {
     void Promise.all(loadedImages)
       .then((images) => {
         if (!cancelled && canvasRef.current) {
-          drawPhotobooth(canvasRef.current, images, selectedFrame, filter, settings, printShape);
+          drawPhotobooth(canvasRef.current, images, selectedFrame, filter, settings);
           setCanvasReady(true);
         }
       })
       .catch((error: Error) => setDownloadError(error.message));
     return () => { cancelled = true; };
-  }, [showResult, photos, selectedFrame, filter, settings, printShape]);
+  }, [showResult, photos, selectedFrame, filter, settings]);
 
   const createQrDownload = useCallback(async () => {
     const canvas = canvasRef.current;
@@ -396,12 +392,6 @@ export default function Studio() {
     setShareNotice("");
   };
 
-  const changePrintShape = (nextShape: PrintShape) => {
-    setPrintShape(nextShape);
-    setCompositionRevision((revision) => revision + 1);
-    setShareNotice("");
-  };
-
   const downloadPhoto = async () => {
     const canvas = canvasRef.current;
     if (!canvas) {
@@ -509,8 +499,8 @@ export default function Studio() {
 
         <section className="camera-column">
           <div className={`camera-card ${showResult ? "result-camera-card" : ""}`}>
-            <div className="camera-card-top"><div className="camera-live"><span className={streamActive ? "live-dot active" : "live-dot"} />{showResult ? "YOUR PRINT" : streamActive ? "LIVE PREVIEW" : "CAMERA PREVIEW"}</div><span className="camera-ratio">{showResult ? printShape === "square" ? "1:1" : "2:3" : "4:3"} <span>·</span> CEKREKIN</span></div>
-            <div className={`viewfinder ${showResult ? "show-result" : ""}`} style={showResult ? { aspectRatio: printShape === "square" ? "1 / 1" : "2 / 3" } : undefined}>
+            <div className="camera-card-top"><div className="camera-live"><span className={streamActive ? "live-dot active" : "live-dot"} />{showResult ? "YOUR PRINT" : streamActive ? "LIVE PREVIEW" : "CAMERA PREVIEW"}</div><span className="camera-ratio">{showResult ? "2:3" : "4:3"} <span>·</span> CEKREKIN</span></div>
+            <div className={`viewfinder ${showResult ? "show-result" : ""}`}>
               <video ref={videoRef} className="camera-video" playsInline muted autoPlay style={{ filter: cssFilter || "none", transform: facingMode === "user" ? "scaleX(-1)" : undefined, visibility: showResult ? "hidden" : undefined }} />
               {!streamActive && !showResult && <div className="camera-empty"><div className="empty-icon"><Camera size={24} /></div><h3>Your little studio is ready.</h3><p>Allow camera access to see yourself in the frame.</p><button className="button-primary camera-start" onClick={() => void startCamera()}><Camera size={16} /> START CAMERA</button><small>Camera access is only used for this session.</small></div>}
               {showResult && <div className="result-canvas-wrap"><canvas ref={canvasRef} className="result-canvas" /></div>}
@@ -547,13 +537,6 @@ export default function Studio() {
 
         <aside className="studio-panel frames-panel">
           <div className="panel-title"><span className="panel-index">02</span><div><h2>Pick a frame</h2><p>A little border, a big feeling.</p></div><Sparkles size={17} /></div>
-          <div className="print-shape-control">
-            <div className="control-label"><span>PRINT SHAPE</span></div>
-            <div className="print-shape-options" role="group" aria-label="Print shape">
-              <button className={printShape === "portrait" ? "selected" : ""} onClick={() => changePrintShape("portrait")} aria-pressed={printShape === "portrait"}><span className="shape-outline portrait" /> Portrait</button>
-              <button className={printShape === "square" ? "selected" : ""} onClick={() => changePrintShape("square")} aria-pressed={printShape === "square"}><span className="shape-outline square" /> Square</button>
-            </div>
-          </div>
           <div className="frame-list">
             {FRAMES.map((frame, index) => <button key={frame.id} className={`frame-choice ${frameId === frame.id ? "selected" : ""}`} onClick={() => changeFrame(frame.id)} aria-pressed={frameId === frame.id}>
               <FrameMiniature kind={frame.kind} index={index} />
@@ -562,8 +545,8 @@ export default function Studio() {
             </button>)}
           </div>
           {showResult ? <div className="result-tools"><p className="control-label">TWEAK YOUR MOMENTS</p><p className="retake-help">Retake one frame, or start all over again. Your filter and frame stay selected.</p>{photos.map((_, index) => <button key={index} className="retake-row" onClick={() => beginRetake(index)}><span className="retake-thumb">{String(index + 1).padStart(2, "0")}</span><span>Retake photo {index + 1}</span><RotateCcw size={14} /></button>)}<button className="retake-all" onClick={retakeAll}><RotateCcw size={15} /> Retake all photos</button></div> :
-            <div className="frame-tip"><Sparkles size={15} /><span>Portrait and square prints are available. The final frame keeps the full camera preview without extra cropping.</span></div>}
-          <div className="selected-frame-note"><span>SELECTED PRINT</span><strong>{selectedFrame.name}</strong><small>High-resolution PNG · 1200 × {printShape === "square" ? "1200" : "1800"}</small></div>
+            <div className="frame-tip"><Sparkles size={15} /><span>The portrait print keeps the full camera preview without extra cropping.</span></div>}
+          <div className="selected-frame-note"><span>SELECTED PRINT</span><strong>{selectedFrame.name}</strong><small>High-resolution PNG · 1200 × 1800</small></div>
         </aside>
       </div>
       <footer className="studio-footer"><span>© <DeviceDate format="year" /> CEKREKIN PHOTOBOOTH BY HILMY</span><span>CEKREKIN MAKE MOMENT EVERYWHERE</span></footer>
