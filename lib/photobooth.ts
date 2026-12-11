@@ -1,5 +1,8 @@
 import { formatDeviceDate } from "@/lib/device-date";
 
+const PHOTO_STRIP_WIDTH = 1200;
+const PHOTO_STRIP_HEIGHT = 3600;
+
 export type FilterId =
   | "original"
   | "vintage"
@@ -213,8 +216,8 @@ export function drawPhotobooth(
   filter: FilterId,
   settings: FilterSettings,
 ): void {
-  const width = 1200;
-  const height = 1800;
+  const width = PHOTO_STRIP_WIDTH;
+  const height = PHOTO_STRIP_HEIGHT;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas is not available in this browser.");
   canvas.width = width;
@@ -245,7 +248,7 @@ export function drawPhotobooth(
 
   if (isTicket) drawTicketHeader(ctx, width, height);
   if (frame.kind === "ubsi" || frame.kind === "burgundy") {
-    drawEventSide(ctx, true, height);
+    drawEventSide(ctx, width);
   }
   if (frame.kind === "y2k") drawY2KDecor(ctx, height);
   if (frame.kind === "film") drawFilmSprockets(ctx, height);
@@ -299,16 +302,15 @@ export function drawPhotobooth(
 }
 
 function getPhotoSlotLayout(frame: PhotoFrame, count: number): { x: number; y: number; width: number; height: number; gap: number } {
-  const width = 1200;
-  const height = 1800;
+  const width = PHOTO_STRIP_WIDTH;
+  const height = PHOTO_STRIP_HEIGHT;
   const isTicket = frame.kind === "ticket";
-  const isEvent = frame.kind === "ubsi" || frame.kind === "burgundy";
   const isFilm = frame.kind === "film";
-  const left = isTicket ? 112 : isEvent ? 244 : isFilm ? 140 : 92;
-  const right = isTicket ? 74 : 92;
-  const top = isTicket ? 410 : 110;
-  const bottom = isTicket ? 170 : 180;
-  const gap = isTicket ? 18 : 20;
+  const left = isTicket ? 112 : isFilm ? 120 : 100;
+  const right = isTicket ? 74 : isFilm ? 120 : 100;
+  const top = isTicket ? 420 : 180;
+  const bottom = 480;
+  const gap = 60;
   return {
     x: left,
     y: top,
@@ -377,40 +379,33 @@ function roundedPath(ctx: CanvasRenderingContext2D, x: number, y: number, width:
   ctx.roundRect(x, y, width, height, radius);
 }
 
-function drawEventSide(ctx: CanvasRenderingContext2D, vertical: boolean, height: number): void {
+function drawEventSide(ctx: CanvasRenderingContext2D, width: number): void {
   ctx.fillStyle = "#15191e";
   ctx.textAlign = "center";
-  ctx.font = "800 54px Arial, sans-serif";
-  ctx.fillText("CEK", 124, 315, 124);
-  ctx.fillText("REKIN", 124, 375, 124);
+  ctx.font = "800 48px Arial, sans-serif";
+  ctx.fillText("CEKREKIN", width / 2, 96);
   ctx.fillStyle = "#8b1227";
-  ctx.fillRect(62, 407, 124, 8);
-  ctx.save();
-  ctx.translate(123, height * 0.6);
-  if (vertical) ctx.rotate(-Math.PI / 2);
+  ctx.fillRect(width / 2 - 60, 115, 120, 6);
   ctx.fillStyle = "#17191c";
-  ctx.font = "700 40px Arial, sans-serif";
-  ctx.fillText("CEKREKIN MAKE MOMENT EVERYWHERE", 0, 0, height * 0.55);
-  ctx.restore();
+  ctx.font = "700 22px Arial, sans-serif";
+  ctx.fillText("MAKE MOMENT EVERYWHERE", width / 2, 158);
   ctx.fillStyle = "#8b1227";
-  ctx.fillRect(58, height - 165, 14, 110);
-  ctx.fillStyle = "#17233b";
-  ctx.fillRect(86, height - 165, 14, 110);
+  ctx.fillRect(35, 185, 12, 72);
+  ctx.fillRect(width - 47, 185, 12, 72);
 }
 
 function drawEventFooter(ctx: CanvasRenderingContext2D, width: number, height: number): void {
   ctx.fillStyle = "#8b1227";
-  ctx.fillRect(0, height - 110, width, 110);
+  ctx.fillRect(0, height - 390, width, 390);
   ctx.fillStyle = "#fff9f0";
-  ctx.textAlign = "left";
-  ctx.font = "700 27px Arial, sans-serif";
-  ctx.fillText("CEKREKIN MAKE MOMENT EVERYWHERE", 54, height - 60, width - 260);
-  ctx.textAlign = "right";
+  ctx.textAlign = "center";
+  ctx.font = "700 32px Arial, sans-serif";
+  ctx.fillText("CEKREKIN MAKE MOMENT EVERYWHERE", width / 2, height - 260, width - 120);
   ctx.font = "600 24px Arial, sans-serif";
-  ctx.fillText(formatDate(), width - 54, height - 60);
+  ctx.fillText(formatDate(), width / 2, height - 175);
   ctx.textAlign = "center";
   ctx.font = "700 19px Arial, sans-serif";
-  ctx.fillText("CEKREKIN PHOTOBOOTH BY HILMY", width / 2, height - 25);
+  ctx.fillText("CEKREKIN PHOTOBOOTH BY HILMY", width / 2, height - 80);
 }
 
 function drawTicketHeader(ctx: CanvasRenderingContext2D, width: number, height: number): void {
@@ -454,23 +449,23 @@ function drawTicketHeader(ctx: CanvasRenderingContext2D, width: number, height: 
 
 function drawTicketFooter(ctx: CanvasRenderingContext2D, width: number, height: number): void {
   ctx.fillStyle = "#79192b";
-  ctx.fillRect(0, height - 126, width, 126);
+  ctx.fillRect(0, height - 420, width, 420);
   ctx.fillStyle = "#fff";
   ctx.textAlign = "left";
   ctx.font = "600 20px Arial, sans-serif";
-  ctx.fillText("DESTINATION", 100, height - 76);
+  ctx.fillText("DESTINATION", 100, height - 300);
   ctx.font = "800 30px Arial, sans-serif";
-  ctx.fillText("CHINA", 100, height - 36);
+  ctx.fillText("CHINA", 100, height - 245);
   ctx.textAlign = "center";
   ctx.font = "600 20px Arial, sans-serif";
-  ctx.fillText("DATE", width / 2, height - 76);
+  ctx.fillText("DATE", width / 2, height - 300);
   ctx.font = "800 30px Arial, sans-serif";
-  ctx.fillText(formatDate(), width / 2, height - 36);
+  ctx.fillText(formatDate(), width / 2, height - 245);
   ctx.textAlign = "right";
   ctx.font = "600 20px Arial, sans-serif";
-  ctx.fillText("PHOTOBOOTH", width - 86, height - 76);
+  ctx.fillText("PHOTOBOOTH", width - 86, height - 300);
   ctx.font = "800 30px Arial, sans-serif";
-  ctx.fillText("CEKREKIN", width - 86, height - 36);
+  ctx.fillText("CEKREKIN", width - 86, height - 245);
 }
 
 function drawClassicHeader(ctx: CanvasRenderingContext2D, width: number): void {
@@ -522,14 +517,14 @@ function drawFilmFooter(ctx: CanvasRenderingContext2D, width: number, height: nu
   ctx.fillStyle = "#f7f0e8";
   ctx.textAlign = "center";
   ctx.font = "700 27px Arial, sans-serif";
-  ctx.fillText(`CEKREKIN PHOTOBOOTH BY HILMY  ·  ${formatDate()}`, width / 2, height - 62);
+  ctx.fillText(`CEKREKIN PHOTOBOOTH BY HILMY  ·  ${formatDate()}`, width / 2, height - 110);
 }
 
 function drawStandardFooter(ctx: CanvasRenderingContext2D, width: number, height: number, frame: PhotoFrame): void {
   ctx.fillStyle = frame.kind === "y2k" ? "#315bb2" : frame.kind === "cream" ? "#80654c" : "#79192b";
   ctx.textAlign = "center";
   ctx.font = "700 26px Arial, sans-serif";
-  ctx.fillText(`CEKREKIN PHOTOBOOTH BY HILMY  ·  ${formatDate()}`, width / 2, height - 55);
+  ctx.fillText(`CEKREKIN PHOTOBOOTH BY HILMY  ·  ${formatDate()}`, width / 2, height - 110);
 }
 
 function drawBarcode(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number): void {

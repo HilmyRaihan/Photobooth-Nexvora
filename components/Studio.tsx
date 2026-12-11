@@ -42,6 +42,7 @@ import {
 type CameraOption = { deviceId: string; label: string };
 
 export default function Studio() {
+  const cameraColumnRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -50,6 +51,8 @@ export default function Studio() {
   const [streamActive, setStreamActive] = useState(false);
   const [cameraError, setCameraError] = useState("");
   const [cameraOptions, setCameraOptions] = useState<CameraOption[]>([]);
+  const [livePreviewSize, setLivePreviewSize] = useState<{ width: number; height: number } | null>(null);
+  const [resultPreviewSize, setResultPreviewSize] = useState<{ width: number; height: number } | null>(null);
   const [cameraId, setCameraId] = useState("");
   const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
   const [filter, setFilter] = useState<FilterId>("original");
@@ -78,6 +81,34 @@ export default function Studio() {
   const photoAspectRatio = getPhotoSlotAspectRatio(selectedFrame, photoCount);
   const cssFilter = getFilterCss(filter, settings);
   const temperatureColor = getTemperatureColor(settings.temperature);
+
+  useEffect(() => {
+    const cameraColumn = cameraColumnRef.current;
+    if (!cameraColumn) return;
+
+    const updatePreviewSize = () => {
+      const availableWidth = cameraColumn.clientWidth;
+      const maxHeight = window.innerHeight * 0.68;
+      if (!availableWidth || !maxHeight) return;
+      const liveSize = fitAspectRatio(availableWidth, maxHeight, photoAspectRatio);
+      const resultSize = fitAspectRatio(availableWidth, maxHeight, 1 / 3);
+      setLivePreviewSize((previous) =>
+        previous?.width === liveSize.width && previous.height === liveSize.height ? previous : liveSize,
+      );
+      setResultPreviewSize((previous) =>
+        previous?.width === resultSize.width && previous.height === resultSize.height ? previous : resultSize,
+      );
+    };
+
+    const observer = new ResizeObserver(updatePreviewSize);
+    observer.observe(cameraColumn);
+    window.addEventListener("resize", updatePreviewSize);
+    updatePreviewSize();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updatePreviewSize);
+    };
+  }, [photoAspectRatio]);
 
   useEffect(() => {
     const stored = window.localStorage.getItem("nex-vora-preferences");
@@ -499,10 +530,29 @@ export default function Studio() {
           <div className="privacy-note"><CircleHelp size={15} /><p>Foto tetap di browser sampai sesi selesai. Untuk membuat QR, hasil akan diunggah ke penyimpanan privat dan tautannya berlaku 24 jam.</p></div>
         </aside>
 
-        <section className="camera-column">
+        <section className="camera-column" ref={cameraColumnRef}>
           <div className={`camera-card ${showResult ? "result-camera-card" : ""}`}>
-            <div className="camera-card-top"><div className="camera-live"><span className={streamActive ? "live-dot active" : "live-dot"} />{showResult ? "YOUR PRINT" : streamActive ? "LIVE PREVIEW" : "CAMERA PREVIEW"}</div><span className="camera-ratio">{showResult ? "2:3" : streamActive ? formatAspectRatio(photoAspectRatio) : "4:3"} <span>·</span> CEKREKIN</span></div>
-            <div className={`viewfinder ${showResult ? "show-result" : ""}`} style={{ aspectRatio: showResult ? "2 / 3" : streamActive ? String(photoAspectRatio) : "4 / 3" }}>
+            <div className="camera-card-top"><div className="camera-live"><span className={streamActive ? "live-dot active" : "live-dot"} />{showResult ? "YOUR PRINT" : streamActive ? "LIVE PREVIEW" : "CAMERA PREVIEW"}</div><span className="camera-ratio">{showResult ? "1:3" : streamActive ? formatAspectRatio(photoAspectRatio) : "4:3"} <span>·</span> CEKREKIN</span></div>
+            <div
+              className={`viewfinder ${showResult ? "show-result" : ""}`}
+              style={showResult
+                ? resultPreviewSize
+                  ? {
+                    aspectRatio: "1 / 3",
+                    width: `${resultPreviewSize.width}px`,
+                    height: `${resultPreviewSize.height}px`,
+                    marginInline: "auto",
+                  }
+                  : { aspectRatio: "1 / 3" }
+                : streamActive && livePreviewSize
+                  ? {
+                    aspectRatio: String(photoAspectRatio),
+                    width: `${livePreviewSize.width}px`,
+                    height: `${livePreviewSize.height}px`,
+                    marginInline: "auto",
+                  }
+                  : { aspectRatio: "4 / 3" }}
+            >
               <video ref={videoRef} className="camera-video" playsInline muted autoPlay style={{ filter: cssFilter || "none", transform: facingMode === "user" ? "scaleX(-1)" : undefined, visibility: showResult ? "hidden" : undefined }} />
               {!streamActive && !showResult && <div className="camera-empty"><div className="empty-icon"><Camera size={24} /></div><h3>Your little studio is ready.</h3><p>Allow camera access to see yourself in the frame.</p><button className="button-primary camera-start" onClick={() => void startCamera()}><Camera size={16} /> START CAMERA</button><small>Camera access is only used for this session.</small></div>}
               {showResult && <div className="result-canvas-wrap"><canvas ref={canvasRef} className="result-canvas" /></div>}
@@ -548,7 +598,7 @@ export default function Studio() {
           </div>
           {showResult ? <div className="result-tools"><p className="control-label">TWEAK YOUR MOMENTS</p><p className="retake-help">Retake one frame, or start all over again. Your filter and frame stay selected.</p>{photos.map((_, index) => <button key={index} className="retake-row" onClick={() => beginRetake(index)}><span className="retake-thumb">{String(index + 1).padStart(2, "0")}</span><span>Retake photo {index + 1}</span><RotateCcw size={14} /></button>)}<button className="retake-all" onClick={retakeAll}><RotateCcw size={15} /> Retake all photos</button></div> :
             <div className="frame-tip"><Sparkles size={15} /><span>The portrait print keeps the full camera preview without extra cropping.</span></div>}
-          <div className="selected-frame-note"><span>SELECTED PRINT</span><strong>{selectedFrame.name}</strong><small>High-resolution PNG · 1200 × 1800</small></div>
+          <div className="selected-frame-note"><span>SELECTED PRINT</span><strong>{selectedFrame.name}</strong><small>High-res PNG · 1200 × 3600 · 2 × 6 in</small></div>
         </aside>
       </div>
       <footer className="studio-footer"><span>© <DeviceDate format="year" /> CEKREKIN PHOTOBOOTH BY HILMY</span><span>CEKREKIN MAKE MOMENT EVERYWHERE</span></footer>
@@ -579,6 +629,11 @@ function formatAspectRatio(ratio: number): string {
   return ratio >= 1
     ? `${ratio.toFixed(1)}:1`
     : `1:${(1 / ratio).toFixed(1)}`;
+}
+
+function fitAspectRatio(maxWidth: number, maxHeight: number, aspectRatio: number): { width: number; height: number } {
+  const height = Math.min(maxWidth / aspectRatio, maxHeight);
+  return { width: height * aspectRatio, height };
 }
 
 function getPhotoFileName(): string {
